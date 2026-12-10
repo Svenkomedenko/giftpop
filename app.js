@@ -139,8 +139,8 @@ const I18N = {
     cartDemoNote: "Demo cart – no real payment.",
     cartEmpty: "Your cart is empty. 🛒<br>Add a gift!",
     remove: "Remove",
-    less: "Less",
-    more: "More",
+    less: "Decrease quantity",
+    more: "Increase quantity",
     total: "Total:",
     order: "Checkout",
     added: "✅ Added: ",
@@ -161,10 +161,11 @@ const I18N = {
 };
 
 // ===== Jezik / Language (pamti se u pregledniku, zadano: hrvatski) =====
-let lang = "hr";
-try { const saved = localStorage.getItem("demo_jezik"); if (saved === "en" || saved === "hr") lang = saved; } catch (e) {}
+// Default language: English. Only a visitor who picked Croatian (saved demo_jezik = 'hr') gets Croatian.
+let lang = "en";
+try { const saved = localStorage.getItem("demo_jezik"); if (saved === "hr") lang = "hr"; } catch (e) {}
 
-function t(key) { return I18N[lang][key] ?? I18N.hr[key] ?? key; }
+function t(key) { return I18N[lang][key] ?? I18N.en[key] ?? I18N.hr[key] ?? key; }
 
 // Tekst proizvoda na odabranom jeziku (ako engleski nedostaje, koristi se hrvatski)
 function pName(p) { return lang === "en" && p.nazivEn ? p.nazivEn : p.naziv; }
