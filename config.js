@@ -19,5 +19,5 @@
 // ============================================================
 window.GIFTPOP_PAYMENTS = {
   stripeLinks: { /* productId: 'https://buy.stripe.com/...' */ },
-  paypalMe: '' // e.g. 'https://paypal.me/username'
+  paypalMe: 'https://paypal.me/Svenkomedenkoslatki'
 };
