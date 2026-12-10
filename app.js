@@ -125,7 +125,7 @@ function applyLanguage() {
 }
 
 const formatEUR = (n) => n.toLocaleString(I18N.locale, { style: "currency", currency: "EUR" });
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': """, "'": "&#39;" }[c]));
 
 // ===== Product display =====
 function priceHTML(p) {
