@@ -1,2 +1,2 @@
 # giftpop
-GiftPop – demo webshop
+GiftPop – demo webshop (no real payments)
