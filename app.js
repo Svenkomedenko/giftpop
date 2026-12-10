@@ -74,8 +74,9 @@ const I18N = {
   payPaypal: "PayPal",
   payPaypalCard: "Pay with PayPal or card",
   paySoon: "Payment coming soon",
+  payPaypalSoon: "PayPal checkout coming soon",
   stripeQtyNote: "You can adjust the quantity on Stripe if the link allows it.",
-  checkoutNote: "Payments are processed securely by Stripe and PayPal. You have a 14-day right of return (EU).",
+  checkoutNote: "Payments are processed securely by PayPal. You have a 14-day right of return (EU).",
   navVideo: "Video",
   videoTitle: "🎬 Watch the video",
   videoSub: "See our gifts in action!",
@@ -230,8 +231,8 @@ function showCartView() {
   if (checkoutView) checkoutView.hidden = true;
 }
 
-// ===== Checkout (Stripe Payment Links + PayPal.Me) =====
-// No card fields live on this page. Buttons only open Stripe or PayPal.
+// ===== Checkout (PayPal Business payment links) =====
+// No card fields live on this page. Buttons only open PayPal.
 function httpsUrl(value) {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
@@ -258,13 +259,8 @@ function paymentsConfig() {
   const stripeLinks = readLinkMap(raw.stripeLinks, /(^|\.)stripe\.com$/i);
   // PayPal Business payment links (www.paypal.com or paypal.com)
   const paypalLinks = readLinkMap(raw.paypalLinks, /^(www\.)?paypal\.com$/i);
-  const paypalRaw = typeof raw.paypalMe === "string" ? raw.paypalMe.trim() : "";
-  const paypal = httpsUrl(paypalRaw);
-  const paypalMe = paypal && /^(www\.)?paypal\.me$/i.test(paypal.hostname)
-    ? paypalRaw.replace(/\/+$/, "")
-    : "";
-  const any = Object.keys(stripeLinks).length > 0 || Object.keys(paypalLinks).length > 0 || paypalMe !== "";
-  return { stripeLinks, paypalLinks, paypalMe, any };
+  const any = Object.keys(stripeLinks).length > 0 || Object.keys(paypalLinks).length > 0;
+  return { stripeLinks, paypalLinks, any };
 }
 
 function syncPaymentChrome() {
@@ -323,49 +319,21 @@ function renderCheckout() {
   ).join("");
   totalEl.textContent = formatEUR(total);
 
-  const stripeConfigured = Object.keys(cfg.stripeLinks).length > 0;
-  const linkFor = (line) => cfg.stripeLinks[String(line.id)] || "";
-  if (!stripeConfigured || !lines.length) {
-    stripeEl.innerHTML = payCaption(t("payCard"), payDisabled("stripe"));
-  } else if (lines.length === 1) {
-    const url = linkFor(lines[0]);
-    stripeEl.innerHTML = url
-      ? payLink("stripe", url, t("payCard"), lines[0].id) + `<p class="qty-note">${esc(t("stripeQtyNote"))}</p>`
-      : payCaption(t("payCard"), payDisabled("stripe"));
-  } else {
-    const anyLink = lines.some((line) => linkFor(line));
-    const rows = lines.map((line) => {
-      const url = linkFor(line);
-      const button = url
-        ? payLink("stripe", url, t("payCard"), line.id)
-        : payDisabled("stripe", line.id);
-      return `<div class="pay-row"><div class="pay-row-title"><span>${esc(pName(line.product))} × ${line.qty}</span><strong>${formatEUR(line.lineTotal)}</strong></div>${button}</div>`;
-    }).join("");
-    stripeEl.innerHTML = `<p class="pay-method">${esc(t("payCard"))}</p>${anyLink ? `<p class="qty-note">${esc(t("stripeQtyNote"))}</p>` : ""}${rows}`;
-  }
+  // Stripe block is hidden: PayPal Business links already accept cards.
+  stripeEl.innerHTML = "";
+  stripeEl.hidden = true;
 
-  // PayPal Business link for each product line; the paypal.me button is only a
-  // fallback for lines whose product has no PayPal Business link.
-  const paypalButtons = [];
-  const fallbackLines = [];
-  lines.forEach((line) => {
+  // PayPal Business link for each product line. Lines without a link get a
+  // disabled "coming soon" button (no link at all).
+  const paypalButtons = lines.map((line) => {
     const url = cfg.paypalLinks[String(line.id)] || "";
     if (url) {
       const qtyNote = ` (qty ${line.qty} – choose ${line.qty} on PayPal)`;
-      paypalButtons.push(payLink("paypal-business", url, `${t("payPaypalCard")} – ${pName(line.product)}${qtyNote}`, line.id));
-    } else {
-      fallbackLines.push(line);
+      return payLink("paypal-business", url, `${t("payPaypalCard")} – ${pName(line.product)}${qtyNote}`, line.id);
     }
+    return `<div class="pay-row"><div class="pay-row-title"><span>${esc(pName(line.product))} × ${line.qty}</span><strong>${formatEUR(line.lineTotal)}</strong></div><button type="button" class="btn btn-primary full" data-pay="paypal-soon" data-product="${line.id}" disabled>${esc(t("payPaypalSoon"))}</button></div>`;
   });
-  if (fallbackLines.length) {
-    const fallbackTotal = cartSum(fallbackLines);
-    if (cfg.paypalMe && fallbackTotal > 0) {
-      const names = fallbackLines.map((line) => pName(line.product)).join(", ");
-      paypalButtons.push(payLink("paypal", `${cfg.paypalMe}/${amountEUR(fallbackTotal)}EUR`, `${t("payPaypal")} – ${names}`));
-    } else if (!paypalButtons.length) {
-      paypalButtons.push(payCaption(t("payPaypal"), payDisabled("paypal")));
-    }
-  }
+  if (!paypalButtons.length) paypalButtons.push(`<button type="button" class="btn btn-primary full" data-pay="paypal-soon" disabled>${esc(t("payPaypalSoon"))}</button>`);
   paypalEl.innerHTML = paypalButtons.join("");
 }
 
