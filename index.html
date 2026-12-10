@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="xmas">
-  <div class="demo-bar" data-i18n="demoBar">⚠️ DEMO – ovo je primjer stranice. Ne možeš ništa kupiti i nema pravog plaćanja.</div>
+  <div class="demo-bar" id="demoBar" data-i18n="demoBar">⚠️ DEMO – ovo je primjer stranice. Ne možeš ništa kupiti i nema pravog plaćanja.</div>
 
   <header class="header">
     <div class="container nav">
@@ -154,17 +154,31 @@
       <h3 data-i18n="cartTitle">🛒 Tvoja košarica</h3>
       <button class="close" id="cartClose" aria-label="Zatvori košaricu" data-i18n-aria="cartClose">✕</button>
     </div>
-    <p class="demo-note" data-i18n="cartDemoNote">Demo košarica – nema pravog plaćanja.</p>
-    <div class="cart-items" id="cartItems"></div>
-    <div class="drawer-foot">
-      <div class="total-row"><span data-i18n="total">Ukupno:</span><strong id="cartTotal">0,00 €</strong></div>
-      <button class="btn btn-primary full" id="checkoutBtn" data-i18n="order">Naruči (demo)</button>
+    <p class="demo-note" id="cartDemoNote" data-i18n="cartDemoNote">Demo košarica – nema pravog plaćanja.</p>
+    <div class="cart-view" id="cartView">
+      <div class="cart-items" id="cartItems"></div>
+      <div class="drawer-foot">
+        <div class="total-row"><span data-i18n="total">Ukupno:</span><strong id="cartTotal">0,00 €</strong></div>
+        <button type="button" class="btn btn-primary full" id="checkoutBtn" data-i18n="order">Plaćanje</button>
+      </div>
+    </div>
+    <div class="checkout-view" id="checkoutView" hidden>
+      <div class="checkout-body">
+        <button type="button" class="back-link" id="checkoutBack" data-i18n="checkoutBack">← Natrag na košaricu</button>
+        <h3 class="checkout-title" data-i18n="checkoutTitle">Plaćanje</h3>
+        <ul class="checkout-lines" id="checkoutLines"></ul>
+        <div class="total-row"><span data-i18n="total">Ukupno:</span><strong id="checkoutTotal">0,00 €</strong></div>
+        <div id="stripeSection" class="pay-block"></div>
+        <div id="paypalSection" class="pay-block"></div>
+        <p class="checkout-note" data-i18n="checkoutNote">Plaćanja sigurno obrađuju Stripe i PayPal. Imate pravo na povrat u roku od 14 dana (EU).</p>
+      </div>
     </div>
   </aside>
 
   <div class="toast" id="toast" hidden></div>
 
   <script src="products.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@ const I18N = {
     productsSub: "Tri kreativna poklona koja će razveseliti svako dijete.",
     exampleTag: "Primjer proizvoda",
     details: "Detalji",
-    toCart: "U košaricu",
+    toCart: "Dodaj u košaricu",
     addToCart: "Dodaj u košaricu",
     aboutTitle: "O nama",
     aboutText: "GiftPop bira kreativne i zabavne poklone za djecu. Za ovaj Božić odabrali smo tri poklona koji potiču maštu: dugin papir za grebanje, čarobnu bojanku s vodom i LCD ploču za crtanje.",
@@ -66,10 +66,16 @@ const I18N = {
     less: "Manje",
     more: "Više",
     total: "Ukupno:",
-    order: "Naruči (demo)",
+    order: "Plaćanje",
     added: "✅ Dodano: ",
-    checkoutDemo: "🧪 Ovo je DEMO – narudžba i plaćanje nisu mogući.",
     checkoutEmpty: "Košarica je prazna.",
+    checkoutBack: "← Natrag na košaricu",
+    checkoutTitle: "Plaćanje",
+    payCard: "Plati karticom (Stripe)",
+    payPaypal: "PayPal",
+    paySoon: "Plaćanje uskoro",
+    stripeQtyNote: "Količinu možete prilagoditi na Stripeu ako poveznica to dopušta.",
+    checkoutNote: "Plaćanja sigurno obrađuju Stripe i PayPal. Imate pravo na povrat u roku od 14 dana (EU).",
     navVideo: "Video",
     videoTitle: "🎬 Pogledaj video",
     videoSub: "Pogledajte kako naši pokloni izgledaju u akciji!",
@@ -136,10 +142,16 @@ const I18N = {
     less: "Less",
     more: "More",
     total: "Total:",
-    order: "Order (demo)",
+    order: "Checkout",
     added: "✅ Added: ",
-    checkoutDemo: "🧪 This is a DEMO – ordering and payment are not possible.",
     checkoutEmpty: "Your cart is empty.",
+    checkoutBack: "← Back to cart",
+    checkoutTitle: "Checkout",
+    payCard: "Pay by card (Stripe)",
+    payPaypal: "PayPal",
+    paySoon: "Payment coming soon",
+    stripeQtyNote: "You can adjust the quantity on Stripe if the link allows it.",
+    checkoutNote: "Payments are processed securely by Stripe and PayPal. You have a 14-day right of return (EU).",
     navVideo: "Video",
     videoTitle: "🎬 Watch the video",
     videoSub: "See our gifts in action!",
@@ -193,6 +205,8 @@ function applyLanguage() {
   renderProducts();
   renderVideos();
   renderCart();
+  renderCheckout();
+  syncPaymentChrome();
   if (modalId && !$("#modalOverlay").hidden) fillModal(modalId);
 }
 
@@ -288,10 +302,138 @@ function renderCart() {
   box.innerHTML = count ? rows.join("") : `<p class="empty">${t("cartEmpty")}</p>`;
   $("#cartTotal").textContent = formatEUR(total);
   $("#cartCount").textContent = count;
+  const checkoutView = $("#checkoutView");
+  if (checkoutView && !checkoutView.hidden) {
+    if (!cartLines().length) showCartView();
+    else renderCheckout();
+  }
 }
 
 function openCart() { $("#cartDrawer").classList.add("open"); $("#drawerOverlay").hidden = false; }
-function closeCart() { $("#cartDrawer").classList.remove("open"); $("#drawerOverlay").hidden = true; }
+function closeCart() {
+  $("#cartDrawer").classList.remove("open");
+  $("#drawerOverlay").hidden = true;
+  showCartView();
+}
+function showCartView() {
+  const cartView = $("#cartView");
+  const checkoutView = $("#checkoutView");
+  if (cartView) cartView.hidden = false;
+  if (checkoutView) checkoutView.hidden = true;
+}
+
+// ===== Plaćanje / Checkout (Stripe Payment Links + PayPal.Me) =====
+// No card fields live on this page. Buttons only open Stripe or PayPal.
+function httpsUrl(value) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  let url;
+  try { url = new URL(trimmed); } catch (e) { return null; }
+  if (url.protocol !== "https:" || url.username || url.password) return null;
+  return url;
+}
+
+function paymentsConfig() {
+  const raw = window.GIFTPOP_PAYMENTS || {};
+  const stripeLinks = {};
+  const src = raw.stripeLinks && typeof raw.stripeLinks === "object" ? raw.stripeLinks : {};
+  Object.keys(src).forEach((id) => {
+    const trimmed = typeof src[id] === "string" ? src[id].trim() : "";
+    const url = httpsUrl(trimmed);
+    if (url && /(^|\.)stripe\.com$/i.test(url.hostname)) stripeLinks[String(id)] = trimmed;
+  });
+  const paypalRaw = typeof raw.paypalMe === "string" ? raw.paypalMe.trim() : "";
+  const paypal = httpsUrl(paypalRaw);
+  const paypalMe = paypal && /^(www\.)?paypal\.me$/i.test(paypal.hostname)
+    ? paypalRaw.replace(/\/+$/, "")
+    : "";
+  return { stripeLinks, paypalMe, any: Object.keys(stripeLinks).length > 0 || paypalMe !== "" };
+}
+
+function syncPaymentChrome() {
+  const configured = paymentsConfig().any;
+  const bar = $("#demoBar");
+  const note = $("#cartDemoNote");
+  if (bar) bar.hidden = configured;
+  if (note) note.hidden = configured;
+  const height = bar && !bar.hidden ? bar.offsetHeight : 0;
+  const visible = Math.max(0, height - window.scrollY);
+  document.documentElement.style.setProperty("--demo-bar-h", visible + "px");
+}
+
+function cartLines() {
+  return cart.map((c) => {
+    const product = PRODUCTS.find((x) => x.id === c.id);
+    if (!product || c.qty <= 0) return null;
+    return { id: product.id, qty: c.qty, product, lineTotal: product.cijena * c.qty };
+  }).filter(Boolean);
+}
+
+function cartSum(lines) {
+  return Math.round(lines.reduce((sum, line) => sum + line.lineTotal, 0) * 100) / 100;
+}
+
+function amountEUR(n) {
+  return (Math.round(n * 100) / 100).toFixed(2);
+}
+
+function payLink(kind, href, label, productId) {
+  const product = productId ? ` data-product="${productId}"` : "";
+  return `<a class="btn btn-primary full pay-link" data-pay="${kind}"${product} href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+}
+
+function payDisabled(kind, productId) {
+  const product = productId ? ` data-product="${productId}"` : "";
+  return `<button type="button" class="btn btn-primary full" data-pay="${kind}"${product} disabled>${esc(t("paySoon"))}</button>`;
+}
+
+function payCaption(label, control) {
+  return `<p class="pay-method">${esc(label)}</p>${control}`;
+}
+
+function renderCheckout() {
+  const linesEl = $("#checkoutLines");
+  const totalEl = $("#checkoutTotal");
+  const stripeEl = $("#stripeSection");
+  const paypalEl = $("#paypalSection");
+  if (!linesEl || !totalEl || !stripeEl || !paypalEl) return;
+
+  const cfg = paymentsConfig();
+  const lines = cartLines();
+  const total = cartSum(lines);
+  linesEl.innerHTML = lines.map((line) =>
+    `<li><span>${esc(pName(line.product))} × ${line.qty}</span><strong>${formatEUR(line.lineTotal)}</strong></li>`
+  ).join("");
+  totalEl.textContent = formatEUR(total);
+
+  const stripeConfigured = Object.keys(cfg.stripeLinks).length > 0;
+  const linkFor = (line) => cfg.stripeLinks[String(line.id)] || "";
+  if (!stripeConfigured || !lines.length) {
+    stripeEl.innerHTML = payCaption(t("payCard"), payDisabled("stripe"));
+  } else if (lines.length === 1) {
+    const url = linkFor(lines[0]);
+    stripeEl.innerHTML = url
+      ? payLink("stripe", url, t("payCard"), lines[0].id) + `<p class="qty-note">${esc(t("stripeQtyNote"))}</p>`
+      : payCaption(t("payCard"), payDisabled("stripe"));
+  } else {
+    const anyLink = lines.some((line) => linkFor(line));
+    const rows = lines.map((line) => {
+      const url = linkFor(line);
+      const button = url
+        ? payLink("stripe", url, t("payCard"), line.id)
+        : payDisabled("stripe", line.id);
+      return `<div class="pay-row"><div class="pay-row-title"><span>${esc(pName(line.product))} × ${line.qty}</span><strong>${formatEUR(line.lineTotal)}</strong></div>${button}</div>`;
+    }).join("");
+    stripeEl.innerHTML = `<p class="pay-method">${esc(t("payCard"))}</p>${anyLink ? `<p class="qty-note">${esc(t("stripeQtyNote"))}</p>` : ""}${rows}`;
+  }
+
+  if (cfg.paypalMe && total > 0) {
+    paypalEl.innerHTML = payLink("paypal", `${cfg.paypalMe}/${amountEUR(total)}EUR`, t("payPaypal"));
+  } else {
+    paypalEl.innerHTML = payCaption(t("payPaypal"), payDisabled("paypal"));
+  }
+}
 
 // ===== Modal s detaljima =====
 let modalId = null;
@@ -343,8 +485,18 @@ $("#modalAdd").addEventListener("click", () => { if (modalId) addToCart(modalId)
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeCart(); } });
 
 $("#checkoutBtn").addEventListener("click", () => {
-  showToast(cart.length ? t("checkoutDemo") : t("checkoutEmpty"));
+  if (!cartLines().length) {
+    showToast(t("checkoutEmpty"));
+    return;
+  }
+  renderCheckout();
+  $("#cartView").hidden = true;
+  $("#checkoutView").hidden = false;
 });
+$("#checkoutBack").addEventListener("click", showCartView);
+
+window.addEventListener("resize", syncPaymentChrome);
+window.addEventListener("scroll", syncPaymentChrome, { passive: true });
 
 $("#menuToggle").addEventListener("click", () => $("#menu").classList.toggle("open"));
 $("#menu").addEventListener("click", () => $("#menu").classList.remove("open"));
