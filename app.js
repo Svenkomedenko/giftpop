@@ -1,180 +1,98 @@
-// ===== Pomoćne funkcije =====
+// ===== Helper functions =====
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
 // ============================================================
-//  PRIJEVODI / TRANSLATIONS  (tekst stranice na hrvatskom i engleskom)
+//  TEXT (English only)
 // ============================================================
 const I18N = {
-  hr: {
-    title: "GiftPop – božićni pokloni za djecu (demo)",
-    metaDesc: "Demo web trgovina – božićni pokloni za djecu. Nije prava trgovina.",
-    demoBar: "⚠️ DEMO – ovo je primjer stranice. Ne možeš ništa kupiti i nema pravog plaćanja.",
-    logo: "Gift<b>Pop</b>",
-    navHome: "Početna",
-    navProducts: "Proizvodi",
-    navAbout: "O nama",
-    navContact: "Kontakt",
-    cart: "Košarica",
-    cartOpen: "Otvori košaricu",
-    menu: "Izbornik",
-    heroBadge: "🎄 Božićna ponuda · Pokloni koji oduševljavaju",
-    heroTitle: "Najbolji pokloni za djecu ovog Božića 🎁",
-    heroText: "Kreativni pokloni koje djeca obožavaju: grebanje duge, čarobno bojanje vodom i crtanje na LCD ploči. Pronađite <strong>najbolji poklon</strong> ispod bora! 🎄",
-    heroBtn1: "Pogledaj poklone",
-    heroBtn2: "🎬 Pogledaj video",
-    perk1: "🚚 Brza dostava",
-    perk2: "↩️ Povrat u 14 dana",
-    perk3: "🔒 Sigurna kupnja",
-    productsTitle: "🎁 Božićni pokloni",
-    productsSub: "Tri kreativna poklona koja će razveseliti svako dijete.",
-    exampleTag: "Primjer proizvoda",
-    details: "Detalji",
-    toCart: "Dodaj u košaricu",
-    addToCart: "Dodaj u košaricu",
-    aboutTitle: "O nama",
-    aboutText: "GiftPop bira kreativne i zabavne poklone za djecu. Za ovaj Božić odabrali smo tri poklona koji potiču maštu: dugin papir za grebanje, čarobnu bojanku s vodom i LCD ploču za crtanje.",
-    aboutPlaceholder: "(Ovdje upiši svoju priču – zašto si pokrenuo trgovinu i što želiš prodavati.)",
-    aboutCard1Title: "Kreativno",
-    aboutCard1Text: "Pokloni koji potiču dječju maštu.",
-    aboutCard2Title: "Bez nereda",
-    aboutCard2Text: "Bez boja, flomastera i papira.",
-    aboutCard3Title: "Za svu djecu",
-    aboutCard3Text: "Zabava za male i velike umjetnike.",
-    contactTitle: "Kontakt",
-    contactSub: "Imaš pitanje? Pošalji poruku (demo obrazac – poruka se ne šalje).",
-    formName: "Ime",
-    formNamePh: "Tvoje ime",
-    formEmail: "E-mail",
-    formEmailPh: "tvoj@email.hr",
-    formMessage: "Poruka",
-    formMessagePh: "Napiši poruku...",
-    formSend: "Pošalji (demo)",
-    formNote: "Hvala! Ovo je demo obrazac pa poruka nije poslana. 🙂",
-    footerBrand: "🎁 GiftPop",
-    footerAbout: "Demo web trgovina za učenje. Nije prava trgovina.",
-    footerReturnsTitle: "Povrat i zamjena",
-    footerReturns: "[Ovdje ide pravilo o povratu.] Prema pravilima EU-a, kupac online kupnje ima pravo vratiti proizvod u roku od 14 dana bez objašnjenja.",
-    footerLinksTitle: "Poveznice",
-    footerBottom: "© 2026 GiftPop · DEMO stranica – nema pravog plaćanja.",
-    close: "Zatvori",
-    cartTitle: "🛒 Tvoja košarica",
-    cartClose: "Zatvori košaricu",
-    cartDemoNote: "Demo košarica – nema pravog plaćanja.",
-    cartEmpty: "Košarica je prazna. 🛒<br>Dodaj neki poklon!",
-    remove: "Ukloni",
-    less: "Manje",
-    more: "Više",
-    total: "Ukupno:",
-    order: "Plaćanje",
-    added: "✅ Dodano: ",
-    checkoutEmpty: "Košarica je prazna.",
-    checkoutBack: "← Natrag na košaricu",
-    checkoutTitle: "Plaćanje",
-    payCard: "Plati karticom (Stripe)",
-    payPaypal: "PayPal",
-    paySoon: "Plaćanje uskoro",
-    stripeQtyNote: "Količinu možete prilagoditi na Stripeu ako poveznica to dopušta.",
-    checkoutNote: "Plaćanja sigurno obrađuju Stripe i PayPal. Imate pravo na povrat u roku od 14 dana (EU).",
-    navVideo: "Video",
-    videoTitle: "🎬 Pogledaj video",
-    videoSub: "Pogledajte kako naši pokloni izgledaju u akciji!",
-    videoUnsupported: "Vaš preglednik ne podržava video.",
-    locale: "hr-HR"
-  },
-  en: {
-    title: "GiftPop – Christmas gifts for kids (demo)",
-    metaDesc: "Demo web shop – Christmas gifts for kids. Not a real shop.",
-    demoBar: "⚠️ DEMO – this is an example page. You can't buy anything and there is no real payment.",
-    logo: "Gift<b>Pop</b>",
-    navHome: "Home",
-    navProducts: "Products",
-    navAbout: "About us",
-    navContact: "Contact",
-    cart: "Cart",
-    cartOpen: "Open cart",
-    menu: "Menu",
-    heroBadge: "🎄 Christmas picks · Gifts kids will love",
-    heroTitle: "The best gifts for kids this Christmas 🎁",
-    heroText: "Creative gifts kids love: rainbow scratch art, magic water painting and drawing on an LCD tablet. Find the <strong>best gift</strong> under the tree! 🎄",
-    heroBtn1: "See the gifts",
-    heroBtn2: "🎬 Watch video",
-    perk1: "🚚 Fast delivery",
-    perk2: "↩️ 14-day returns",
-    perk3: "🔒 Secure shopping",
-    productsTitle: "🎁 Christmas gifts",
-    productsSub: "Three creative gifts that will make any child smile.",
-    exampleTag: "Example product",
-    details: "Details",
-    toCart: "Add to cart",
-    addToCart: "Add to cart",
-    aboutTitle: "About us",
-    aboutText: "GiftPop picks creative and fun gifts for kids. This Christmas we chose three gifts that spark imagination: rainbow scratch art paper, a magic water drawing book and an LCD writing tablet.",
-    aboutPlaceholder: "(Write your story here – why you started the shop and what you want to sell.)",
-    aboutCard1Title: "Creative",
-    aboutCard1Text: "Gifts that spark kids' imagination.",
-    aboutCard2Title: "No mess",
-    aboutCard2Text: "No paint, markers or paper.",
-    aboutCard3Title: "For all kids",
-    aboutCard3Text: "Fun for little and big artists.",
-    contactTitle: "Contact",
-    contactSub: "Have a question? Send a message (demo form – the message is not sent).",
-    formName: "Name",
-    formNamePh: "Your name",
-    formEmail: "E-mail",
-    formEmailPh: "your@email.com",
-    formMessage: "Message",
-    formMessagePh: "Write your message...",
-    formSend: "Send (demo)",
-    formNote: "Thanks! This is a demo form, so the message was not sent. 🙂",
-    footerBrand: "🎁 GiftPop",
-    footerAbout: "A demo web shop for learning. Not a real shop.",
-    footerReturnsTitle: "Returns and exchanges",
-    footerReturns: "[Your return policy goes here.] Under EU rules, online shoppers have the right to return a product within 14 days without giving a reason.",
-    footerLinksTitle: "Links",
-    footerBottom: "© 2026 GiftPop · DEMO page – no real payment.",
-    close: "Close",
-    cartTitle: "🛒 Your cart",
-    cartClose: "Close cart",
-    cartDemoNote: "Demo cart – no real payment.",
-    cartEmpty: "Your cart is empty. 🛒<br>Add a gift!",
-    remove: "Remove",
-    less: "Decrease quantity",
-    more: "Increase quantity",
-    total: "Total:",
-    order: "Checkout",
-    added: "✅ Added: ",
-    checkoutEmpty: "Your cart is empty.",
-    checkoutBack: "← Back to cart",
-    checkoutTitle: "Checkout",
-    payCard: "Pay by card (Stripe)",
-    payPaypal: "PayPal",
-    paySoon: "Payment coming soon",
-    stripeQtyNote: "You can adjust the quantity on Stripe if the link allows it.",
-    checkoutNote: "Payments are processed securely by Stripe and PayPal. You have a 14-day right of return (EU).",
-    navVideo: "Video",
-    videoTitle: "🎬 Watch the video",
-    videoSub: "See our gifts in action!",
-    videoUnsupported: "Your browser does not support video.",
-    locale: "en-IE"
-  }
+  title: "GiftPop – Christmas gifts for kids (demo)",
+  metaDesc: "Demo web shop – Christmas gifts for kids. Not a real shop.",
+  demoBar: "⚠️ DEMO – this is an example page. You can't buy anything and there is no real payment.",
+  logo: "Gift<b>Pop</b>",
+  navHome: "Home",
+  navProducts: "Products",
+  navAbout: "About us",
+  navContact: "Contact",
+  cart: "Cart",
+  cartOpen: "Open cart",
+  menu: "Menu",
+  heroBadge: "🎄 Christmas picks · Gifts kids will love",
+  heroTitle: "The best gifts for kids this Christmas 🎁",
+  heroText: "Creative gifts kids love: rainbow scratch art, magic water painting and drawing on an LCD tablet. Find the <strong>best gift</strong> under the tree! 🎄",
+  heroBtn1: "See the gifts",
+  heroBtn2: "🎬 Watch video",
+  perk1: "🚚 Fast delivery",
+  perk2: "↩️ 14-day returns",
+  perk3: "🔒 Secure shopping",
+  productsTitle: "🎁 Christmas gifts",
+  productsSub: "Three creative gifts that will make any child smile.",
+  exampleTag: "Example product",
+  details: "Details",
+  toCart: "Add to cart",
+  addToCart: "Add to cart",
+  aboutTitle: "About us",
+  aboutText: "GiftPop picks creative and fun gifts for kids. This Christmas we chose three gifts that spark imagination: rainbow scratch art paper, a magic water drawing book and an LCD writing tablet.",
+  aboutPlaceholder: "(Write your story here – why you started the shop and what you want to sell.)",
+  aboutCard1Title: "Creative",
+  aboutCard1Text: "Gifts that spark kids' imagination.",
+  aboutCard2Title: "No mess",
+  aboutCard2Text: "No paint, markers or paper.",
+  aboutCard3Title: "For all kids",
+  aboutCard3Text: "Fun for little and big artists.",
+  contactTitle: "Contact",
+  contactSub: "Have a question? Send a message (demo form – the message is not sent).",
+  formName: "Name",
+  formNamePh: "Your name",
+  formEmail: "E-mail",
+  formEmailPh: "your@email.com",
+  formMessage: "Message",
+  formMessagePh: "Write your message...",
+  formSend: "Send (demo)",
+  formNote: "Thanks! This is a demo form, so the message was not sent. 🙂",
+  footerBrand: "🎁 GiftPop",
+  footerAbout: "A demo web shop for learning. Not a real shop.",
+  footerReturnsTitle: "Returns and exchanges",
+  footerReturns: "[Your return policy goes here.] Under EU rules, online shoppers have the right to return a product within 14 days without giving a reason.",
+  footerLinksTitle: "Links",
+  footerBottom: "© 2026 GiftPop · DEMO page – no real payment.",
+  close: "Close",
+  cartTitle: "🛒 Your cart",
+  cartClose: "Close cart",
+  cartDemoNote: "Demo cart – no real payment.",
+  cartEmpty: "Your cart is empty. 🛒<br>Add a gift!",
+  remove: "Remove",
+  less: "Decrease quantity",
+  more: "Increase quantity",
+  total: "Total:",
+  order: "Checkout",
+  added: "✅ Added: ",
+  checkoutEmpty: "Your cart is empty.",
+  checkoutBack: "← Back to cart",
+  checkoutTitle: "Checkout",
+  payCard: "Pay by card (Stripe)",
+  payPaypal: "PayPal",
+  paySoon: "Payment coming soon",
+  stripeQtyNote: "You can adjust the quantity on Stripe if the link allows it.",
+  checkoutNote: "Payments are processed securely by Stripe and PayPal. You have a 14-day right of return (EU).",
+  navVideo: "Video",
+  videoTitle: "🎬 Watch the video",
+  videoSub: "See our gifts in action!",
+  videoUnsupported: "Your browser does not support video.",
+  locale: "en-IE"
 };
 
-// ===== Jezik / Language (pamti se u pregledniku, zadano: hrvatski) =====
-// Default language: English. Only a visitor who picked Croatian (saved demo_jezik = 'hr') gets Croatian.
-let lang = "en";
-try { const saved = localStorage.getItem("demo_jezik"); if (saved === "hr") lang = "hr"; } catch (e) {}
+// ===== English-only text (any saved demo_jezik value is ignored) =====
+function t(key) { return I18N[key] ?? key; }
 
-function t(key) { return I18N[lang][key] ?? I18N.en[key] ?? I18N.hr[key] ?? key; }
+// English product text; English videos and posters only
+function pName(p) { return p.naziv; }
+function pDesc(p) { return p.opis; }
+function pFlag(p) { return p.oznaka; }
+function pVideo(p) { return p.video; }
+function pPoster(p) { return p.poster; }
 
-// Tekst proizvoda na odabranom jeziku (ako engleski nedostaje, koristi se hrvatski)
-function pName(p) { return lang === "en" && p.nazivEn ? p.nazivEn : p.naziv; }
-function pDesc(p) { return lang === "en" && p.opisEn ? p.opisEn : p.opis; }
-function pFlag(p) { return lang === "en" && p.oznakaEn ? p.oznakaEn : p.oznaka; }
-function pVideo(p) { return lang === "en" && p.videoEn ? p.videoEn : p.videoHr; }
-function pPoster(p) { return lang === "en" && p.posterEn ? p.posterEn : p.posterHr; }
-
-// ===== Video sekcija (video na jeziku stranice) =====
+// ===== Video section (English videos) =====
 function renderVideos() {
   const box = $("#videoGrid");
   if (!box) return;
@@ -192,17 +110,12 @@ function renderVideos() {
 }
 
 function applyLanguage() {
-  document.documentElement.lang = lang;
+  document.documentElement.lang = "en";
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $$("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   $$("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   $$("[data-i18n-content]").forEach((el) => { el.setAttribute("content", t(el.dataset.i18nContent)); });
-  $$(".lang-btn").forEach((b) => {
-    const on = b.dataset.lang === lang;
-    b.classList.toggle("active", on);
-    b.setAttribute("aria-pressed", String(on));
-  });
   renderProducts();
   renderVideos();
   renderCart();
@@ -211,17 +124,10 @@ function applyLanguage() {
   if (modalId && !$("#modalOverlay").hidden) fillModal(modalId);
 }
 
-function setLanguage(l) {
-  if (l !== "hr" && l !== "en") return;
-  lang = l;
-  try { localStorage.setItem("demo_jezik", lang); } catch (e) {}
-  applyLanguage();
-}
+const formatEUR = (n) => n.toLocaleString(I18N.locale, { style: "currency", currency: "EUR" });
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "&#39;" }[c]));
 
-const formatEUR = (n) => n.toLocaleString(I18N[lang].locale, { style: "currency", currency: "EUR" });
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-// ===== Prikaz proizvoda =====
+// ===== Product display =====
 function priceHTML(p) {
   return `${formatEUR(p.cijena)}${p.staraCijena ? `<span class="old">${formatEUR(p.staraCijena)}</span>` : ""}`;
 }
@@ -250,7 +156,7 @@ function renderProducts() {
   }).join("");
 }
 
-// ===== Košarica (demo, sprema se u preglednik) =====
+// ===== Cart (saved in the browser) =====
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("demo_kosarica") || "[]"); } catch (e) { cart = []; }
 
@@ -323,7 +229,7 @@ function showCartView() {
   if (checkoutView) checkoutView.hidden = true;
 }
 
-// ===== Plaćanje / Checkout (Stripe Payment Links + PayPal.Me) =====
+// ===== Checkout (Stripe Payment Links + PayPal.Me) =====
 // No card fields live on this page. Buttons only open Stripe or PayPal.
 function httpsUrl(value) {
   if (typeof value !== "string") return null;
@@ -436,7 +342,7 @@ function renderCheckout() {
   }
 }
 
-// ===== Modal s detaljima =====
+// ===== Product details modal =====
 let modalId = null;
 function fillModal(id) {
   const p = PRODUCTS.find((x) => x.id === id);
@@ -456,7 +362,7 @@ function openModal(id) {
 }
 function closeModal() { $("#modalOverlay").hidden = true; }
 
-// ===== Toast poruka =====
+// ===== Toast message =====
 let toastTimer;
 function showToast(msg) {
   const tEl = $("#toast");
@@ -466,11 +372,10 @@ function showToast(msg) {
   toastTimer = setTimeout(() => (tEl.hidden = true), 2200);
 }
 
-// ===== Događaji =====
+// ===== Events =====
 document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-detail],[data-add],[data-qty],[data-remove],[data-lang]");
+  const el = e.target.closest("[data-detail],[data-add],[data-qty],[data-remove]");
   if (!el) return;
-  if (el.dataset.lang) setLanguage(el.dataset.lang);
   if (el.dataset.detail) openModal(Number(el.dataset.detail));
   if (el.dataset.add) addToCart(Number(el.dataset.add));
   if (el.dataset.qty) changeQty(Number(el.dataset.qty), Number(el.dataset.d));
