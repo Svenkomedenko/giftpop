@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Demo web trgovina – primjer, nije prava trgovina." data-i18n-content="metaDesc" />
+  <title data-i18n="title">GiftPop – demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="xmas">
+  <div class="demo-bar" data-i18n="demoBar">⚠️ DEMO – ovo je primjer stranice. Ne možeš ništa kupiti i nema pravog plaćanja.</div>
+
+  <header class="header">
+    <div class="container nav">
+      <a href="#pocetna" class="logo">🎁 <span class="logo-text" data-i18n-html="logo">Gift<b>Pop</b></span></a>
+      <nav class="menu" id="menu">
+        <a href="#pocetna" data-i18n="navHome">Početna</a>
+        <a href="#proizvodi" data-i18n="navProducts">Proizvodi</a>
+        <a href="#video" data-i18n="navVideo">Video</a>
+        <a href="#o-nama" data-i18n="navAbout">O nama</a>
+        <a href="#kontakt" data-i18n="navContact">Kontakt</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Jezik / Language">
+          <button class="lang-btn active" data-lang="hr" aria-pressed="true">HR</button>
+          <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="cart-btn" id="cartBtn" aria-label="Otvori košaricu" data-i18n-aria="cartOpen">
+          🛒 <span class="cart-label" data-i18n="cart">Košarica</span> <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" aria-label="Izbornik" data-i18n-aria="menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="pocetna">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="badge" data-i18n="heroBadge">✨ Novi primjeri proizvoda svaki tjedan</span>
+          <h1 data-i18n="heroTitle">Cool stvari koje ćeš obožavati!</h1>
+          <p data-i18n-html="heroText">Dobrodošao/la u GiftPop – malu online trgovinu s korisnim i zabavnim proizvodima.
+             Ovo je <strong>demo verzija</strong> za učenje kako funkcionira web trgovina.</p>
+          <div class="hero-buttons">
+            <a href="#proizvodi" class="btn btn-primary" data-i18n="heroBtn1">Pogledaj proizvode</a>
+            <a href="#video" class="btn btn-secondary" data-i18n="heroBtn2">Saznaj više</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="snow"></div>
+          <div class="hero-card c1"><img src="img/scratch.jpg" alt=""></div>
+          <div class="hero-card c2"><img src="img/lcd.jpg" alt=""></div>
+          <div class="hero-card c3"><img src="img/waterbook.jpg" alt=""></div>
+          <div class="gift-sticker">🎁</div>
+        </div>
+      </div>
+      <div class="container perks">
+        <div data-i18n="perk1">🚚 Brza dostava</div>
+        <div data-i18n="perk2">↩️ Povrat u 14 dana</div>
+        <div data-i18n="perk3">🔒 Sigurna kupnja</div>
+      </div>
+    </section>
+
+    <!-- PROIZVODI -->
+    <section class="section" id="proizvodi">
+      <div class="container">
+        <h2 class="section-title" data-i18n="productsTitle">Naši proizvodi</h2>
+        <p class="section-sub" data-i18n-html="productsSub">Svi proizvodi ispod su <strong>primjeri</strong> i služe samo za prikaz.</p>
+        <div class="grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="section section-video" id="video">
+      <div class="container">
+        <h2 class="section-title" data-i18n="videoTitle">🎬 Pogledaj video</h2>
+        <p class="section-sub" data-i18n="videoSub">Pogledajte kako naši pokloni izgledaju u akciji!</p>
+        <div class="video-grid" id="videoGrid"></div>
+      </div>
+    </section>
+
+    <!-- O NAMA -->
+    <section class="section section-alt" id="o-nama">
+      <div class="container about">
+        <div>
+          <h2 class="section-title left" data-i18n="aboutTitle">O nama</h2>
+          <p data-i18n="aboutText">GiftPop je projekt za učenje o online prodaji (dropshipping). Ideja je pronaći zanimljive
+             proizvode, lijepo ih prikazati i naučiti kako funkcionira internetska trgovina.</p>
+          <p><em data-i18n="aboutPlaceholder">(Ovdje upiši svoju priču – zašto si pokrenuo trgovinu i što želiš prodavati.)</em></p>
+        </div>
+        <div class="about-cards">
+          <div class="about-card"><span>💡</span><h3 data-i18n="aboutCard1Title">Ideja</h3><p data-i18n="aboutCard1Text">Pronaći popularne i korisne proizvode.</p></div>
+          <div class="about-card"><span>🎨</span><h3 data-i18n="aboutCard2Title">Dizajn</h3><p data-i18n="aboutCard2Text">Lijepa i jednostavna stranica za sve.</p></div>
+          <div class="about-card"><span>📚</span><h3 data-i18n="aboutCard3Title">Učenje</h3><p data-i18n="aboutCard3Text">Naučiti kako radi online trgovina.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section class="section" id="kontakt">
+      <div class="container contact">
+        <h2 class="section-title" data-i18n="contactTitle">Kontakt</h2>
+        <p class="section-sub" data-i18n="contactSub">Imaš pitanje? Pošalji poruku (demo obrazac – poruka se ne šalje).</p>
+        <form class="contact-form" id="contactForm">
+          <label><span data-i18n="formName">Ime</span> <input type="text" name="ime" placeholder="Tvoje ime" data-i18n-placeholder="formNamePh" required /></label>
+          <label><span data-i18n="formEmail">E-mail</span> <input type="email" name="email" placeholder="tvoj@email.hr" data-i18n-placeholder="formEmailPh" required /></label>
+          <label class="full"><span data-i18n="formMessage">Poruka</span> <textarea name="poruka" rows="4" placeholder="Napiši poruku..." data-i18n-placeholder="formMessagePh" required></textarea></label>
+          <button type="submit" class="btn btn-primary full" data-i18n="formSend">Pošalji (demo)</button>
+          <p class="form-note full" id="contactNote" hidden data-i18n="formNote">Hvala! Ovo je demo obrazac pa poruka nije poslana. 🙂</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h4 data-i18n="footerBrand">🎁 GiftPop</h4>
+        <p data-i18n="footerAbout">Demo web trgovina za učenje. Nije prava trgovina.</p>
+      </div>
+      <div>
+        <h4 data-i18n="footerReturnsTitle">Povrat i zamjena</h4>
+        <p data-i18n="footerReturns">[Ovdje ide pravilo o povratu.] Prema pravilima EU-a, kupac online kupnje ima pravo vratiti proizvod
+           u roku od 14 dana bez objašnjenja.</p>
+      </div>
+      <div>
+        <h4 data-i18n="footerLinksTitle">Poveznice</h4>
+        <p><a href="#proizvodi" data-i18n="navProducts">Proizvodi</a><br><a href="#video" data-i18n="navVideo">Video</a><br><a href="#o-nama" data-i18n="navAbout">O nama</a><br><a href="#kontakt" data-i18n="navContact">Kontakt</a></p>
+      </div>
+    </div>
+    <div class="container footer-bottom" data-i18n="footerBottom">© 2026 GiftPop · DEMO stranica – nema pravog plaćanja.</div>
+  </footer>
+
+  <!-- MODAL ZA PROIZVOD -->
+  <div class="overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close" id="modalClose" aria-label="Zatvori" data-i18n-aria="close">✕</button>
+      <img id="modalImg" src="" alt="" />
+      <div class="modal-body">
+        <span class="flag modal-flag" id="modalFlag"></span>
+        <h3 id="modalTitle"></h3>
+        <p id="modalDesc"></p>
+        <div class="price" id="modalPrice"></div>
+        <button class="btn btn-primary" id="modalAdd" data-i18n="addToCart">Dodaj u košaricu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOŠARICA -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Košarica" data-i18n-aria="cart">
+    <div class="drawer-head">
+      <h3 data-i18n="cartTitle">🛒 Tvoja košarica</h3>
+      <button class="close" id="cartClose" aria-label="Zatvori košaricu" data-i18n-aria="cartClose">✕</button>
+    </div>
+    <p class="demo-note" data-i18n="cartDemoNote">Demo košarica – nema pravog plaćanja.</p>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="total-row"><span data-i18n="total">Ukupno:</span><strong id="cartTotal">0,00 €</strong></div>
+      <button class="btn btn-primary full" id="checkoutBtn" data-i18n="order">Naruči (demo)</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

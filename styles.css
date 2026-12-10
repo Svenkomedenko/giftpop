@@ -1,0 +1,236 @@
+/* ===== Osnovno ===== */
+:root{
+  --primary:#d7263d;
+  --primary-dark:#b01a2f;
+  --accent:#1f8a4c;
+  --xmas-green:#0f5132;
+  --xmas-green-dark:#0a3b24;
+  --gold:#f2c14e;
+  --dark:#1f2a44;
+  --text:#333a4d;
+  --muted:#6b7280;
+  --bg:#ffffff;
+  --bg-alt:#f6f7fb;
+  --border:#e6e8ef;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(31,42,68,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.55}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.container{width:min(1140px,92%);margin:0 auto}
+
+/* Demo traka */
+.demo-bar{background:#fff3cd;color:#7a5a00;text-align:center;padding:8px 12px;font-size:.92rem;font-weight:600;border-bottom:1px solid #f1e0a6}
+
+/* Header */
+.header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
+.logo{font-size:1.35rem;font-weight:800;color:var(--dark)}
+.logo-text b{color:var(--primary)}
+.menu{display:flex;gap:26px;font-weight:600}
+.menu a:hover{color:var(--primary)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.cart-btn{display:flex;align-items:center;gap:8px;background:var(--dark);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:.95rem}
+.cart-count{background:var(--primary);border-radius:999px;min-width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;padding:0 6px}
+.menu-toggle{display:none;background:none;border:1px solid var(--border);border-radius:10px;font-size:1.3rem;padding:4px 10px;cursor:pointer}
+
+/* Gumbi */
+.btn{display:inline-block;border:0;border-radius:999px;padding:12px 24px;font-weight:700;font-size:1rem;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:#fff;color:var(--dark);border:2px solid var(--dark)}
+.btn-small{padding:9px 16px;font-size:.9rem}
+.full{width:100%}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#fff5ec 0%,#e9fbf8 100%);padding:60px 0 30px;overflow:hidden}
+.hero-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.badge{display:inline-block;background:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.9rem;color:var(--dark)}
+.hero h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.1;color:var(--dark);margin:18px 0 14px}
+.hero p{font-size:1.1rem;max-width:520px}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.hero-art{position:relative;height:380px}
+.hero-card{position:absolute;width:58%;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#fff;border:6px solid #fff}
+.hero-card img{width:100%}
+.c1{top:0;left:5%;transform:rotate(-6deg)}
+.c2{top:30px;right:0;transform:rotate(6deg);z-index:2}
+.c3{bottom:0;left:22%;transform:rotate(-2deg);z-index:3;width:52%}
+.perks{display:flex;justify-content:space-around;flex-wrap:wrap;gap:14px;margin-top:40px;background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);font-weight:700;color:var(--dark)}
+
+/* Sekcije */
+.section{padding:70px 0}
+.section-alt{background:var(--bg-alt)}
+.section-title{text-align:center;font-size:clamp(1.7rem,3.5vw,2.3rem);color:var(--dark);margin:0 0 8px}
+.section-title.left{text-align:left}
+.section-sub{text-align:center;color:var(--muted);margin:0 0 36px}
+
+/* Mreža proizvoda */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.card-img{position:relative;cursor:pointer;background:#fafafa}
+.card-img img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.example-tag{position:absolute;top:12px;left:12px;background:#fff;color:#b45309;border:1px dashed #f59e0b;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700}
+.flag{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:700}
+.card-body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-body h3{margin:0;font-size:1.05rem;color:var(--dark);cursor:pointer}
+.price{font-size:1.25rem;font-weight:800;color:var(--primary)}
+.price .old{font-size:.95rem;color:var(--muted);text-decoration:line-through;font-weight:600;margin-left:8px}
+.card-actions{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.card-actions .btn{flex:1;text-align:center;white-space:nowrap}
+.btn-outline{background:#fff;color:var(--dark);border:2px solid var(--border)}
+
+/* O nama */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.about-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.about-card{background:#fff;border-radius:var(--radius);padding:20px 14px;text-align:center;box-shadow:var(--shadow)}
+.about-card span{font-size:2rem}
+.about-card h3{margin:8px 0 4px;color:var(--dark)}
+.about-card p{margin:0;font-size:.9rem;color:var(--muted)}
+
+/* Kontakt */
+.contact{max-width:720px}
+.contact-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+.contact-form label{display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--dark)}
+.contact-form .full{grid-column:1/-1}
+.contact-form input,.contact-form textarea{font:inherit;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-alt)}
+.contact-form input:focus,.contact-form textarea:focus{outline:2px solid var(--accent)}
+.form-note{margin:0;text-align:center;color:#1f7a4d;font-weight:600}
+
+/* Footer */
+.footer{background:var(--dark);color:#d6dbea;padding:46px 0 20px}
+.footer h4{color:#fff;margin:0 0 10px}
+.footer a:hover{color:var(--primary)}
+.footer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);margin-top:30px;padding-top:16px;font-size:.88rem;text-align:center}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(15,20,35,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:22px;max-width:760px;width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;position:relative;max-height:92vh}
+.modal img{width:100%;height:100%;object-fit:cover;min-height:260px}
+.modal-body{padding:34px 28px;display:flex;flex-direction:column;gap:12px}
+.modal-body .example-tag{position:static;align-self:flex-start}
+.modal-body h3{margin:0;font-size:1.5rem;color:var(--dark)}
+.close{background:#f1f2f6;border:0;border-radius:50%;width:36px;height:36px;font-size:1rem;cursor:pointer}
+.modal>.close{position:absolute;top:12px;right:12px;z-index:2}
+
+/* Košarica */
+.drawer-overlay{position:fixed;inset:0;background:rgba(15,20,35,.45);z-index:90}
+.drawer-overlay[hidden]{display:none}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:#fff;z-index:95;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,.15)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--border)}
+.drawer-head h3{margin:0;color:var(--dark)}
+.demo-note{margin:0;padding:10px 20px;background:#fff3cd;color:#7a5a00;font-size:.88rem;font-weight:600}
+.cart-items{flex:1;overflow:auto;padding:10px 20px}
+.cart-item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.cart-item img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.cart-item h4{margin:0 0 4px;font-size:.95rem;color:var(--dark)}
+.qty{display:inline-flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:700}
+.remove{background:none;border:0;color:#c0392b;cursor:pointer;font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+.drawer-foot{padding:18px 20px;border-top:1px solid var(--border)}
+.total-row{display:flex;justify-content:space-between;font-size:1.15rem;margin-bottom:12px;color:var(--dark)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 22px;border-radius:999px;z-index:200;font-weight:600;box-shadow:var(--shadow)}
+.toast[hidden]{display:none}
+
+/* Mobitel */
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-art{height:300px}
+  .about{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .menu{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:16px 4%;border-bottom:1px solid var(--border);gap:14px}
+  .menu.open{display:flex}
+  .menu-toggle{display:block}
+  .grid{grid-template-columns:1fr}
+  .about-cards{grid-template-columns:1fr}
+  .contact-form{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .modal{grid-template-columns:1fr;overflow:auto}
+  .modal img{min-height:200px;max-height:240px}
+  .hero-art{height:260px}
+  .cart-btn{padding:9px 12px}
+}
+
+@media (max-width:480px){
+  .logo{font-size:1.1rem;white-space:nowrap}
+  .demo-bar{font-size:.8rem}
+  .cart-btn{font-size:.85rem}
+}
+
+/* Prekidač jezika HR/EN */
+.lang-switch{display:inline-flex;border:2px solid var(--border);border-radius:999px;padding:2px;background:#fff}
+.lang-btn{border:0;background:transparent;color:var(--dark);font-weight:800;font-size:.85rem;padding:6px 10px;border-radius:999px;cursor:pointer}
+.lang-btn.active{background:var(--primary);color:#fff}
+.logo b{color:var(--primary);font-weight:800}
+
+@media (max-width:480px){
+  .nav{gap:8px}
+  .nav-actions{gap:6px}
+  .lang-btn{padding:5px 8px;font-size:.8rem}
+  .cart-label{display:none}
+}
+
+
+/* ===== Božićna tema / Christmas theme ===== */
+.xmas .header{border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,#d7263d 0 18px,#fff 18px 26px,#1f8a4c 26px 44px,#fff 44px 52px) 4}
+.xmas .hero{
+  position:relative;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 20%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 45% 75%, rgba(255,255,255,.7) 0 1.5px, transparent 3px),
+    radial-gradient(circle at 85% 65%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+    linear-gradient(135deg,#0f5132 0%,#146c43 55%,#1b7f4e 100%);
+  background-size:180px 180px,240px 240px,150px 150px,300px 300px,auto;
+  color:#f4fbf6;
+}
+.xmas .hero h1{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.xmas .hero p{color:#e6f5ec}
+.xmas .hero .badge{background:rgba(255,255,255,.12);border-color:rgba(242,193,78,.7);color:#ffe9a8}
+.xmas .hero .btn-secondary{background:transparent;color:#fff;border-color:#fff}
+.xmas .hero .btn-secondary:hover{background:rgba(255,255,255,.12)}
+.xmas .hero-card{border-color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.xmas .perks{background:#fff;color:var(--xmas-green-dark)}
+.gift-sticker{position:absolute;right:4%;bottom:6%;z-index:5;font-size:3.2rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform:rotate(12deg)}
+
+/* Kartice proizvoda */
+.card-img img{aspect-ratio:1/1}
+.card-desc{margin:0;color:var(--muted);font-size:.93rem}
+.flag{background:var(--primary);top:12px;left:12px;right:auto;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.modal-flag{position:static;align-self:flex-start}
+.modal-flag[hidden]{display:none}
+@media (min-width:901px){
+  .grid{max-width:1080px;margin:0 auto}
+}
+
+/* Video sekcija */
+.section-video{background:linear-gradient(180deg,#f4fbf6 0%,#eaf6ee 100%)}
+.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;justify-items:center}
+.video-card{margin:0;width:100%;max-width:320px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);border:3px solid #fff;outline:2px solid #d9ecdf}
+.video-card video{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;display:block}
+.video-card figcaption{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;font-weight:700;color:var(--dark);font-size:.95rem}
+.video-card figcaption strong{color:var(--primary);white-space:nowrap}
+
+/* Footer */
+.footer{background:var(--xmas-green-dark)}
+
+@media (max-width:900px){
+  .video-grid{grid-template-columns:repeat(3,1fr);gap:14px}
+}
+@media (max-width:640px){
+  .video-grid{grid-template-columns:1fr;gap:22px}
+  .video-card{max-width:300px}
+  .gift-sticker{font-size:2.4rem}
+}
