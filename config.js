@@ -19,5 +19,8 @@
 // ============================================================
 window.GIFTPOP_PAYMENTS = {
   stripeLinks: { /* productId: 'https://buy.stripe.com/...' */ },
-  paypalMe: 'https://paypal.me/Svenkomedenkoslatki'
+  paypalMe: 'https://paypal.me/Svenkomedenkoslatki',
+  // paypalLinks: productId -> PayPal Business payment link (https://www.paypal.com/ncp/payment/...).
+  // Empty '' = no link yet; checkout then falls back to the paypal.me button for that product.
+  paypalLinks: { 1: 'https://www.paypal.com/ncp/payment/PLB-72DHUFXZCTN7', 2: 'https://www.paypal.com/ncp/payment/PLB-TZWXQZWLVLZV', 3: '' }
 };
