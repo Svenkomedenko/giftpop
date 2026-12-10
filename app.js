@@ -72,6 +72,7 @@ const I18N = {
   checkoutTitle: "Checkout",
   payCard: "Pay by card (Stripe)",
   payPaypal: "PayPal",
+  payPaypalCard: "Pay with PayPal or card",
   paySoon: "Payment coming soon",
   stripeQtyNote: "You can adjust the quantity on Stripe if the link allows it.",
   checkoutNote: "Payments are processed securely by Stripe and PayPal. You have a 14-day right of return (EU).",
@@ -125,7 +126,7 @@ function applyLanguage() {
 }
 
 const formatEUR = (n) => n.toLocaleString(I18N.locale, { style: "currency", currency: "EUR" });
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': """, "'": "&#39;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "\u0026amp;", "<": "\u0026lt;", ">": "\u0026gt;", '"': "\u0026quot;", "'": "\u0026#39;" }[c]));
 
 // ===== Product display =====
 function priceHTML(p) {
@@ -241,21 +242,29 @@ function httpsUrl(value) {
   return url;
 }
 
-function paymentsConfig() {
-  const raw = window.GIFTPOP_PAYMENTS || {};
-  const stripeLinks = {};
-  const src = raw.stripeLinks && typeof raw.stripeLinks === "object" ? raw.stripeLinks : {};
+function readLinkMap(src, hostPattern) {
+  const links = {};
+  if (!src || typeof src !== "object") return links;
   Object.keys(src).forEach((id) => {
     const trimmed = typeof src[id] === "string" ? src[id].trim() : "";
     const url = httpsUrl(trimmed);
-    if (url && /(^|\.)stripe\.com$/i.test(url.hostname)) stripeLinks[String(id)] = trimmed;
+    if (url && hostPattern.test(url.hostname)) links[String(id)] = trimmed;
   });
+  return links;
+}
+
+function paymentsConfig() {
+  const raw = window.GIFTPOP_PAYMENTS || {};
+  const stripeLinks = readLinkMap(raw.stripeLinks, /(^|\.)stripe\.com$/i);
+  // PayPal Business payment links (www.paypal.com or paypal.com)
+  const paypalLinks = readLinkMap(raw.paypalLinks, /^(www\.)?paypal\.com$/i);
   const paypalRaw = typeof raw.paypalMe === "string" ? raw.paypalMe.trim() : "";
   const paypal = httpsUrl(paypalRaw);
   const paypalMe = paypal && /^(www\.)?paypal\.me$/i.test(paypal.hostname)
     ? paypalRaw.replace(/\/+$/, "")
     : "";
-  return { stripeLinks, paypalMe, any: Object.keys(stripeLinks).length > 0 || paypalMe !== "" };
+  const any = Object.keys(stripeLinks).length > 0 || Object.keys(paypalLinks).length > 0 || paypalMe !== "";
+  return { stripeLinks, paypalLinks, paypalMe, any };
 }
 
 function syncPaymentChrome() {
@@ -335,11 +344,29 @@ function renderCheckout() {
     stripeEl.innerHTML = `<p class="pay-method">${esc(t("payCard"))}</p>${anyLink ? `<p class="qty-note">${esc(t("stripeQtyNote"))}</p>` : ""}${rows}`;
   }
 
-  if (cfg.paypalMe && total > 0) {
-    paypalEl.innerHTML = payLink("paypal", `${cfg.paypalMe}/${amountEUR(total)}EUR`, t("payPaypal"));
-  } else {
-    paypalEl.innerHTML = payCaption(t("payPaypal"), payDisabled("paypal"));
+  // PayPal Business link for each product line; the paypal.me button is only a
+  // fallback for lines whose product has no PayPal Business link.
+  const paypalButtons = [];
+  const fallbackLines = [];
+  lines.forEach((line) => {
+    const url = cfg.paypalLinks[String(line.id)] || "";
+    if (url) {
+      const qtyNote = ` (qty ${line.qty} – choose ${line.qty} on PayPal)`;
+      paypalButtons.push(payLink("paypal-business", url, `${t("payPaypalCard")} – ${pName(line.product)}${qtyNote}`, line.id));
+    } else {
+      fallbackLines.push(line);
+    }
+  });
+  if (fallbackLines.length) {
+    const fallbackTotal = cartSum(fallbackLines);
+    if (cfg.paypalMe && fallbackTotal > 0) {
+      const names = fallbackLines.map((line) => pName(line.product)).join(", ");
+      paypalButtons.push(payLink("paypal", `${cfg.paypalMe}/${amountEUR(fallbackTotal)}EUR`, `${t("payPaypal")} – ${names}`));
+    } else if (!paypalButtons.length) {
+      paypalButtons.push(payCaption(t("payPaypal"), payDisabled("paypal")));
+    }
   }
+  paypalEl.innerHTML = paypalButtons.join("");
 }
 
 // ===== Product details modal =====
