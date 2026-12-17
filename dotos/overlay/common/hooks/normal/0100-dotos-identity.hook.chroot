@@ -1,0 +1,20 @@
+#!/bin/sh
+# dotos: system identity — os-release, issue, About dialogs.
+set -eu
+echo "I: dotos identity"
+
+if ! dpkg-divert --list /usr/lib/os-release | grep -q 'os-release.debian'; then
+	dpkg-divert --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+fi
+install -m 0644 /usr/share/dotos/os-release /usr/lib/os-release
+ln -sf ../usr/lib/os-release /etc/os-release
+
+for f in /etc/issue /etc/issue.net; do
+	if ! dpkg-divert --list "$f" | grep -q "${f}.debian"; then
+		dpkg-divert --local --rename --divert "${f}.debian" --add "$f"
+	fi
+done
+printf '%s %s \\n \\l\n\n' "@DOTOS_EDITION_NAME@" "@DOTOS_VERSION@" > /etc/issue
+printf '%s %s\n' "@DOTOS_EDITION_NAME@" "@DOTOS_VERSION@" > /etc/issue.net
+
+echo "@DOTOS_ID@" > /etc/hostname

@@ -1,0 +1,39 @@
+[kwin]
+Window Maximize=Meta+Up\tMeta+PgUp,Meta+PgUp,Maximize Window
+Window Minimize=Meta+Down\tMeta+PgDown,Meta+PgDown,Minimize Window
+Window Quick Tile Top=none,Meta+Up,Quick Tile Window to the Top
+Window Quick Tile Bottom=none,Meta+Down,Quick Tile Window to the Bottom
+Window Quick Tile Left=Meta+Left,Meta+Left,Quick Tile Window to the Left
+Window Quick Tile Right=Meta+Right,Meta+Right,Quick Tile Window to the Right
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+Overview=Meta+Tab,Meta+W,Toggle Overview
+Walk Through Windows=Alt+Tab,Alt+Tab,Walk Through Windows
+Walk Through Windows (Reverse)=Alt+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
+Kill Window=Meta+Ctrl+Esc,Meta+Ctrl+Esc,Kill Window
+
+[plasmashell]
+show-on-mouse-pos=Meta+V,Meta+V,Show Clipboard Items at Mouse Position
+next activity=none,Meta+Tab,Walk through activities
+previous activity=none,Meta+Shift+Tab,Walk through activities (Reverse)
+
+[ksmserver]
+Lock Session=Meta+L\tScreensaver,Meta+L\tScreensaver,Lock Session
+
+[services][org.kde.dolphin.desktop]
+_launch=Meta+E
+
+[services][org.kde.spectacle.desktop]
+RectangularRegionScreenShot=Meta+Shift+S\tMeta+Shift+Print
+_launch=Print
+
+[services][org.kde.plasma-systemmonitor.desktop]
+_launch=Ctrl+Shift+Esc
+
+[services][org.kde.plasma.emojier.desktop]
+_launch=Meta+.\tMeta+Ctrl+Alt+Shift+Space
+
+[services][systemsettings.desktop]
+_launch=Meta+I
+
+[services][org.kde.krunner.desktop]
+_launch=Meta+R\tAlt+Space\tAlt+F2

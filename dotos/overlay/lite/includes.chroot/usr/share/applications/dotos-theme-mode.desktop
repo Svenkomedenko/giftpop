@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Light / dark mode
+Name[hr]=Svijetli / tamni način
+Comment=Switch dotos Lite between light and dark theme
+Comment[hr]=Promijeni temu dotos Lite između svijetle i tamne
+Exec=/usr/bin/dotos-theme toggle
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;

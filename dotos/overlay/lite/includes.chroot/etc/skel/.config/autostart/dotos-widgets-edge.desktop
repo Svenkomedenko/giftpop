@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=dotos widgets: left screen edge
+Exec=/usr/bin/dotos-widgets edge
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

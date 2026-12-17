@@ -1,0 +1,10 @@
+#!/bin/sh
+# dotos (full): display manager and Plasma defaults.
+set -eu
+echo "I: dotos full edition tuning"
+if [ -x /usr/bin/sddm ]; then
+	echo /usr/bin/sddm > /etc/X11/default-display-manager
+	systemctl enable sddm.service || true
+fi
+# Make the dotos global theme the system default for new users.
+kwriteconfig6 --file /etc/xdg/kdeglobals --group KDE --key LookAndFeelPackage org.dotos.desktop 2>/dev/null || true

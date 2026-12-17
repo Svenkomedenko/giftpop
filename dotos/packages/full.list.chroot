@@ -1,0 +1,105 @@
+# =====================================================================
+# dotos (full) — KDE Plasma 6 edition, all effects on
+# =====================================================================
+
+## --- Plasma 6 desktop ---------------------------------------------------
+plasma-desktop
+plasma-workspace
+kwin-wayland
+kwin-x11
+sddm
+sddm-theme-breeze
+kde-config-sddm
+plasma-nm
+plasma-pa
+bluedevil
+powerdevil
+kscreen
+breeze
+kde-config-gtk-style
+xdg-desktop-portal-kde
+polkit-kde-agent-1
+kwalletmanager
+ksshaskpass
+plasma-browser-integration
+plasma-widgets-addons
+kdeplasma-addons-data
+kde-config-screenlocker
+libkf6config-bin
+qml6-module-qt-labs-folderlistmodel
+qml6-module-qtcore
+qml6-module-org-kde-ksysguard
+qml6-module-org-kde-plasma-plasma5support
+qml6-module-org-kde-kcmutils
+kio-extras
+ffmpegthumbs
+kdegraphics-thumbnailers
+
+## --- Basics ---------------------------------------------------------------
+# "Notepad", "Calculator", "Paint", "Photos", "Snipping Tool"
+kwrite
+kcalc
+kolourpaint
+gwenview
+kde-spectacle
+# "File Explorer", "Terminal", "Settings", "Task Manager"
+dolphin
+konsole
+systemsettings
+plasma-systemmonitor
+# "Sticky Notes" (Xpad: KNotes is not in Debian 13), "Clock", "Calendar",
+# "Weather", "Character Map"
+xpad
+kclock
+merkuro
+kweather
+kcharselect
+# "Clipboard history" = Klipper and "Emoji picker" = Plasma Emoji
+# Selector are part of plasma-workspace / plasma-desktop (above)
+
+## --- Office and documents ----------------------------------------------
+# "PDF Reader", "Archive manager"
+okular
+ark
+libreoffice-kf6
+libreoffice-plasma
+
+## --- Media -----------------------------------------------------------------
+# "Music", "Camera", "Video Editor", "Screen Recorder", image tools
+elisa
+kamoso
+kdenlive
+obs-studio
+gimp
+inkscape
+krita
+
+## --- Internet ----------------------------------------------------------
+# "Remote Desktop", "App Store"
+krdc
+plasma-discover
+plasma-discover-backend-flatpak
+
+## --- System tools ------------------------------------------------------
+# "Disk Management", "Disk usage", "Printers", "Scanner", "Magnifier",
+# "System information" (KInfoCenter), font viewer (kfontview, part of
+# plasma-workspace)
+partitionmanager
+filelight
+print-manager
+skanlite
+kmag
+kinfocenter
+
+## --- Windows apps (.exe) via Wine -----------------------------------------
+# wine32:i386 is added by hook 0550-dotos-wine (multiarch)
+wine
+wine64
+
+## --- Games -----------------------------------------------------------------
+# "Solitaire", "Minesweeper", "Mahjong", "Chess" (+ chess engine)
+kpat
+kmines
+kmahjongg
+knights
+gnuchess

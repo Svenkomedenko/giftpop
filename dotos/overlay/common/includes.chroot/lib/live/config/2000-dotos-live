@@ -1,0 +1,31 @@
+#!/bin/sh
+# dotos live-config script: runs at every live boot (never on an
+# installed system). Puts "Install dotos" on the live user's desktop.
+# Written without "exit"/"set -e" so it is safe if live-config sources it.
+
+dotos_live_main () {
+	_user="@DOTOS_LIVE_USER@"
+	for _arg in $(cat /proc/cmdline); do
+		case "${_arg}" in
+			live-config.username=*|username=*) _user="${_arg#*=}" ;;
+		esac
+	done
+	_home="/home/${_user}"
+	[ -d "${_home}" ] || return 0
+
+	_desk="${_home}/Desktop"
+	mkdir -p "${_desk}" "${_home}/.config/autostart"
+	cp /usr/share/dotos/live/install-dotos.desktop "${_desk}/install-dotos.desktop"
+	chmod 0755 "${_desk}/install-dotos.desktop"
+	cat > "${_home}/.config/autostart/dotos-live-session.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=@DOTOS_NAME@ live session helper
+Exec=/usr/local/bin/dotos-live-session
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+DESKTOP
+	chown -R "${_user}:${_user}" "${_desk}" "${_home}/.config"
+}
+
+dotos_live_main

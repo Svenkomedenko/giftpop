@@ -1,0 +1,4 @@
+# dotos Lite: compressed swap in RAM (lz4 is cheapest under CPU emulation)
+ALGO=lz4
+PERCENT=50
+PRIORITY=100

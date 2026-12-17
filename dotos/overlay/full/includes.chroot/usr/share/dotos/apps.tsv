@@ -1,0 +1,53 @@
+# dotos full: familiar Start-menu names (read by /usr/local/sbin/dotos-app-names)
+# key<TAB>candidate desktop IDs<TAB>Name<TAB>Name[hr]<TAB>description (real app name)
+notepad	org.kde.kwrite.desktop	Notepad	Blok za pisanje	KWrite — text editor
+calculator	org.kde.kcalc.desktop	Calculator	Kalkulator	KCalc — calculator
+paint	org.kde.kolourpaint.desktop	Paint	Crtanje	KolourPaint — simple painting
+photos	org.kde.gwenview.desktop	Photos	Fotografije	Gwenview — image viewer
+snipping	org.kde.spectacle.desktop	Snipping Tool	Alat za izrezivanje	Spectacle — screenshots
+files	org.kde.dolphin.desktop	File Explorer	Eksplorer datoteka	Dolphin — file manager
+terminal	org.kde.konsole.desktop	Terminal	Terminal	Konsole — terminal
+settings	systemsettings.desktop	Settings	Postavke	KDE System Settings
+taskmanager	org.kde.plasma-systemmonitor.desktop	Task Manager	Upravitelj zadataka	Plasma System Monitor
+stickynotes	xpad.desktop	Sticky Notes	Ljepljive bilješke	Xpad — sticky notes
+clock	org.kde.kclock.desktop	Clock	Sat	KClock — alarms, timer, stopwatch, world clock
+calendar	org.kde.merkuro.calendar.desktop,org.kde.korganizer.desktop	Calendar	Kalendar	Merkuro Calendar
+weather	org.kde.kweather.desktop	Weather	Vremenska prognoza	KWeather — forecast
+charmap	org.kde.kcharselect.desktop	Character Map	Mapa znakova	KCharSelect — characters
+clipboard	org.kde.klipper.desktop	Clipboard history	Povijest međuspremnika	Klipper — clipboard history (Win+V)
+emoji	org.kde.plasma.emojier.desktop	Emoji picker	Birač emojija	Plasma Emoji Selector (Win+.)
+writer	libreoffice-writer.desktop	Word processor	Obrada teksta	LibreOffice Writer — opens .docx/.odt
+calc	libreoffice-calc.desktop	Spreadsheet	Proračunske tablice	LibreOffice Calc — opens .xlsx/.ods
+impress	libreoffice-impress.desktop	Presentation	Prezentacije	LibreOffice Impress — opens .pptx/.odp
+draw	libreoffice-draw.desktop	Diagrams	Dijagrami	LibreOffice Draw
+math	libreoffice-math.desktop	Formula editor	Uređivač formula	LibreOffice Math
+pdf	okularApplication_pdf.desktop,org.kde.okular.desktop	PDF Reader	Čitač PDF-a	Okular — documents
+mail	thunderbird.desktop,org.mozilla.Thunderbird.desktop	Mail	Pošta	Thunderbird — e-mail
+archive	org.kde.ark.desktop	Archive manager	Upravitelj arhiva	Ark — zip, 7z, rar
+video	vlc.desktop	Media Player	Medijski player	VLC media player
+music	org.kde.elisa.desktop	Music	Glazba	Elisa — music player
+recorder	org.gnome.SoundRecorder.desktop	Sound Recorder	Snimač zvuka	GNOME Sound Recorder
+camera	org.kde.kamoso.desktop	Camera	Kamera	Kamoso — webcam
+videoeditor	org.kde.kdenlive.desktop	Video Editor	Uređivač videa	Kdenlive — video editor
+screenrec	com.obsproject.Studio.desktop	Screen Recorder	Snimač zaslona	OBS Studio — screen recorder
+gimp	gimp.desktop,org.gimp.GIMP.desktop	Image Editor	Uređivač slika	GIMP — image editor
+inkscape	org.inkscape.Inkscape.desktop	Vector Graphics	Vektorska grafika	Inkscape — vector graphics
+krita	org.kde.krita.desktop	Digital Painting	Digitalno slikanje	Krita — digital painting
+browser	firefox-esr.desktop	Web browser	Web preglednik	Firefox ESR
+remote	org.kde.krdc.desktop	Remote Desktop	Udaljena radna površina	KRDC — RDP/VNC client
+store	org.kde.discover.desktop	App Store	Trgovina aplikacija	Discover — Debian + Flathub apps
+disks	org.kde.partitionmanager.desktop	Disk Management	Upravljanje diskovima	KDE Partition Manager
+diskusage	org.kde.filelight.desktop	Disk usage	Iskorištenost diska	Filelight — disk usage
+cleanup	org.bleachbit.BleachBit.desktop,bleachbit.desktop	Disk Cleanup	Čišćenje diska	BleachBit — free disk space
+backup	org.gnome.DejaDup.desktop	Backup	Sigurnosna kopija	Déjà Dup — backups
+passwords	org.keepassxc.KeePassXC.desktop	Password manager	Upravitelj lozinki	KeePassXC
+printers	org.kde.print-manager.desktop,kcm_printer_manager.desktop	Printers	Pisači	Print Manager (CUPS)
+scanner	org.kde.skanlite.desktop	Scanner	Skener	Skanlite — scanning
+osk	onboard.desktop	On-Screen Keyboard	Zaslonska tipkovnica	Onboard
+magnifier	org.kde.kmag.desktop	Magnifier	Povećalo	KMag — screen magnifier
+fonts	org.kde.kfontview.desktop	Font viewer	Preglednik fontova	KFontView
+sysinfo	org.kde.kinfocenter.desktop	System information	Informacije o sustavu	KInfoCenter
+solitaire	org.kde.kpat.desktop	Solitaire	Pasijans	KPatience
+mines	org.kde.kmines.desktop	Minesweeper	Minolovac	KMines
+mahjong	org.kde.kmahjongg.desktop	Mahjong	Mahjong	KMahjongg
+chess	org.kde.knights.desktop	Chess	Šah	Knights — chess

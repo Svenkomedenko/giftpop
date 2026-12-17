@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Web browser
+Name[hr]=Web preglednik
+Comment=Firefox ESR
+Exec=firefox-esr %u
+Icon=firefox-esr
+Terminal=false
+StartupNotify=true

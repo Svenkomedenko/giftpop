@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=@DOTOS_NAME@ startup sound
+Name[hr]=@DOTOS_NAME@ zvuk pokretanja
+Exec=/usr/bin/dotos-startup-sound
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-phase=2

@@ -1,0 +1,48 @@
+# dotos lite: familiar Start-menu names (read by /usr/local/sbin/dotos-app-names)
+# key<TAB>candidate desktop IDs<TAB>Name<TAB>Name[hr]<TAB>description (real app name)
+notepad	org.xfce.mousepad.desktop,mousepad.desktop	Notepad	Blok za pisanje	Mousepad — text editor
+calculator	galculator.desktop,org.gnome.Calculator.desktop	Calculator	Kalkulator	Galculator — calculator
+paint	com.github.maoschanz.drawing.desktop	Paint	Crtanje	Drawing — simple painting
+photos	org.xfce.ristretto.desktop,ristretto.desktop	Photos	Fotografije	Ristretto — image viewer
+snipping	org.xfce.screenshooter.desktop,xfce4-screenshooter.desktop	Snipping Tool	Alat za izrezivanje	Xfce Screenshooter — screenshots
+files	thunar.desktop,org.xfce.thunar.desktop	File Explorer	Eksplorer datoteka	Thunar — file manager
+terminal	xfce4-terminal.desktop,org.xfce.terminal.desktop	Terminal	Terminal	Xfce Terminal
+settings	xfce-settings-manager.desktop,org.xfce.settings.manager.desktop	Settings	Postavke	Xfce Settings Manager
+taskmanager	xfce4-taskmanager.desktop,org.xfce.taskmanager.desktop	Task Manager	Upravitelj zadataka	Xfce Task Manager
+stickynotes	xpad.desktop	Sticky Notes	Ljepljive bilješke	Xpad — sticky notes
+clock	org.gnome.clocks.desktop	Clock	Sat	GNOME Clocks — alarms, timer, stopwatch, world clock
+calendar	org.gnome.Calendar.desktop	Calendar	Kalendar	GNOME Calendar
+weather	org.gnome.Weather.desktop	Weather	Vremenska prognoza	GNOME Weather — forecast
+charmap	gucharmap.desktop,org.gnome.Gucharmap.desktop	Character Map	Mapa znakova	Gucharmap — characters
+clipboard	xfce4-clipman.desktop	Clipboard history	Povijest međuspremnika	Clipman — clipboard history (Win+V)
+emoji	org.gnome.Characters.desktop	Emoji picker	Birač emojija	GNOME Characters — emoji (Win+.)
+writer	libreoffice-writer.desktop	Word processor	Obrada teksta	LibreOffice Writer — opens .docx/.odt
+calc	libreoffice-calc.desktop	Spreadsheet	Proračunske tablice	LibreOffice Calc — opens .xlsx/.ods
+impress	libreoffice-impress.desktop	Presentation	Prezentacije	LibreOffice Impress — opens .pptx/.odp
+draw	libreoffice-draw.desktop	Diagrams	Dijagrami	LibreOffice Draw
+math	libreoffice-math.desktop	Formula editor	Uređivač formula	LibreOffice Math
+pdf	atril.desktop	PDF Reader	Čitač PDF-a	Atril — documents
+mail	thunderbird.desktop,org.mozilla.Thunderbird.desktop	Mail	Pošta	Thunderbird — e-mail
+archive	xarchiver.desktop	Archive manager	Upravitelj arhiva	Xarchiver — zip, 7z, rar
+video	vlc.desktop	Media Player	Medijski player	VLC media player
+music	org.xfce.Parole.desktop,parole.desktop	Music	Glazba	Parole — media player
+recorder	org.gnome.SoundRecorder.desktop	Sound Recorder	Snimač zvuka	GNOME Sound Recorder
+camera	org.gnome.Cheese.desktop	Camera	Kamera	Cheese — webcam
+browser	firefox-esr.desktop	Web browser	Web preglednik	Firefox ESR
+remote	org.remmina.Remmina.desktop	Remote Desktop	Udaljena radna površina	Remmina — RDP/VNC client
+store	org.gnome.Software.desktop	App Store	Trgovina aplikacija	GNOME Software — Debian + Flathub apps
+disks	gparted.desktop	Disk Management	Upravljanje diskovima	GParted — partition editor
+diskusage	org.gnome.baobab.desktop	Disk usage	Iskorištenost diska	Baobab — disk usage
+cleanup	org.bleachbit.BleachBit.desktop,bleachbit.desktop	Disk Cleanup	Čišćenje diska	BleachBit — free disk space
+backup	org.gnome.DejaDup.desktop	Backup	Sigurnosna kopija	Déjà Dup — backups
+passwords	org.keepassxc.KeePassXC.desktop	Password manager	Upravitelj lozinki	KeePassXC
+printers	system-config-printer.desktop	Printers	Pisači	Print Settings (CUPS)
+scanner	simple-scan.desktop,org.gnome.SimpleScan.desktop	Scanner	Skener	Simple Scan — scanning
+osk	onboard.desktop	On-Screen Keyboard	Zaslonska tipkovnica	Onboard
+magnifier	magnus.desktop	Magnifier	Povećalo	Magnus — screen magnifier
+fonts	org.gnome.font-viewer.desktop	Font viewer	Preglednik fontova	GNOME Fonts
+sysinfo	hardinfo.desktop,hardinfo2.desktop	System information	Informacije o sustavu	HardInfo — system information
+solitaire	sol.desktop,org.gnome.Aisleriot.desktop	Solitaire	Pasijans	AisleRiot
+mines	org.gnome.Mines.desktop	Minesweeper	Minolovac	GNOME Mines
+mahjong	org.gnome.Mahjongg.desktop	Mahjong	Mahjong	GNOME Mahjongg
+chess	org.gnome.Chess.desktop	Chess	Šah	GNOME Chess

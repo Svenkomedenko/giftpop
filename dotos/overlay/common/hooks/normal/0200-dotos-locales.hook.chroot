@@ -1,0 +1,13 @@
+#!/bin/sh
+# dotos: pre-generate the live locales (saves minutes on slow emulators).
+set -eu
+echo "I: dotos locales"
+for loc in @DOTOS_LOCALE@ @DOTOS_EXTRA_LOCALES@; do
+	if grep -qE "^#? *${loc} " /etc/locale.gen; then
+		sed -i -E "s/^# *(${loc} )/\\1/" /etc/locale.gen
+	else
+		echo "${loc} UTF-8" >> /etc/locale.gen
+	fi
+done
+locale-gen
+update-locale LANG=@DOTOS_LOCALE@

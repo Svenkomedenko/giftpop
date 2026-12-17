@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "@DOTOS_PUBLISHER@"
+            }
+        ],
+        "Category": "",
+        "Description": "@DOTOS_NAME@ dark global theme: centred taskbar, widgets board, dotos colours",
+        "Id": "org.dotos.desktop.dark",
+        "License": "GPL-2.0-or-later",
+        "Name": "@DOTOS_NAME@ Dark",
+        "Version": "@DOTOS_VERSION@",
+        "Website": "@DOTOS_URL@"
+    },
+    "X-Plasma-MainScript": "defaults"
+}

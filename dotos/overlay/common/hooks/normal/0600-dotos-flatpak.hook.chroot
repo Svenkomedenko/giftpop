@@ -1,0 +1,10 @@
+#!/bin/sh
+# dotos: preconfigure Flathub for the App Store (Discover / GNOME Software).
+set -eu
+echo "I: dotos flatpak / flathub"
+if flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo; then
+	echo "I: Flathub remote added"
+else
+	echo "W: could not add Flathub now; dotos-flathub.service adds it on first boot with network" >&2
+fi
+systemctl enable dotos-flathub.service

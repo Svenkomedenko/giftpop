@@ -1,0 +1,95 @@
+# =====================================================================
+# dotos Lite — XFCE, compositor off, tuned for UTM SE (no JIT)
+# =====================================================================
+
+## --- XFCE desktop (hand-picked, no xfce4-goodies) -----------------------
+xfce4-session
+xfce4-panel
+xfwm4
+xfdesktop4
+xfce4-settings
+xfconf
+thunar
+thunar-archive-plugin
+thunar-volman
+tumbler
+xfce4-whiskermenu-plugin
+xfce4-pulseaudio-plugin
+xfce4-power-manager
+xfce4-notifyd
+xfce4-appfinder
+xfce4-genmon-plugin
+lightdm
+lightdm-gtk-greeter
+lightdm-gtk-greeter-settings
+light-locker
+network-manager-applet
+blueman
+pavucontrol
+mate-polkit
+xdg-desktop-portal-gtk
+zram-tools
+
+## --- Basics ---------------------------------------------------------------
+# "Notepad", "Calculator", "Paint", "Photos", "Snipping Tool"
+mousepad
+galculator
+drawing
+ristretto
+xfce4-screenshooter
+# "Terminal", "Task Manager"
+xfce4-terminal
+xfce4-taskmanager
+# "Sticky Notes", "Clock", "Calendar", "Weather", "Character Map"
+xpad
+gnome-clocks
+gnome-calendar
+gnome-weather
+gucharmap
+# "Clipboard history", "Emoji picker"
+xfce4-clipman
+xfce4-clipman-plugin
+gnome-characters
+
+## --- Office and documents ----------------------------------------------
+# "PDF Reader", "Archive manager"
+atril
+xarchiver
+libreoffice-gtk3
+
+## --- Media -----------------------------------------------------------------
+# "Music", "Camera"
+parole
+cheese
+
+## --- Internet ----------------------------------------------------------
+# "Remote Desktop", "App Store"
+remmina
+remmina-plugin-rdp
+remmina-plugin-vnc
+gnome-software
+gnome-software-plugin-flatpak
+
+## --- System tools ------------------------------------------------------
+# "Disk Management", "Disk usage", "Printers", "Scanner", "Magnifier",
+# "Font viewer", "System information"
+gparted
+baobab
+system-config-printer
+simple-scan
+magnus
+gnome-font-viewer
+hardinfo2
+
+## --- Widgets board (GTK 3 via PyGObject) + left screen edge --------------
+python3-gi
+gir1.2-gtk-3.0
+xdotool
+
+## --- Games -----------------------------------------------------------------
+# "Solitaire", "Minesweeper", "Mahjong", "Chess"
+aisleriot
+gnome-mines
+gnome-mahjongg
+gnome-chess
+gnuchess

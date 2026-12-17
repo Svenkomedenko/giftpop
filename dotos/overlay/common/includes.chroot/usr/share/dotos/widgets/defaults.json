@@ -1,0 +1,91 @@
+{
+  "enabled": true,
+  "edge": true,
+  "location": {
+    "name": "Zagreb, Croatia",
+    "lat": 45.815,
+    "lon": 15.9819,
+    "confirmed": false
+  },
+  "units": "celsius",
+  "feeds": [
+    {
+      "name": "Index.hr",
+      "url": "https://www.index.hr/rss"
+    },
+    {
+      "name": "BBC News - World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+    },
+    {
+      "name": "Wikinews",
+      "url": "https://en.wikinews.org/w/index.php?title=Special:NewsFeed&feed=rss"
+    }
+  ],
+  "links": [
+    {
+      "name": "Wikipedia",
+      "url": "https://hr.wikipedia.org"
+    },
+    {
+      "name": "OpenStreetMap",
+      "url": "https://www.openstreetmap.org"
+    },
+    {
+      "name": "Debian",
+      "url": "https://www.debian.org"
+    },
+    {
+      "name": "Flathub",
+      "url": "https://flathub.org"
+    }
+  ],
+  "photo_folder": "~/Pictures",
+  "world_clocks": [
+    "Europe/London",
+    "America/New_York",
+    "Asia/Tokyo"
+  ],
+  "currency": {
+    "from": "EUR",
+    "to": "USD"
+  },
+  "widgets": [
+    {
+      "type": "weather",
+      "size": "medium"
+    },
+    {
+      "type": "clock",
+      "size": "small"
+    },
+    {
+      "type": "todo",
+      "size": "small"
+    },
+    {
+      "type": "note",
+      "size": "small"
+    },
+    {
+      "type": "photos",
+      "size": "small"
+    },
+    {
+      "type": "media",
+      "size": "medium"
+    },
+    {
+      "type": "sysmon",
+      "size": "small"
+    },
+    {
+      "type": "links",
+      "size": "small"
+    },
+    {
+      "type": "news",
+      "size": "large"
+    }
+  ]
+}

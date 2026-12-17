@@ -1,0 +1,13 @@
+#!/bin/sh
+# dotos startup chime. Disable per user with:
+#   mkdir -p ~/.config/dotos && touch ~/.config/dotos/no-startup-sound
+[ -e "${XDG_CONFIG_HOME:-$HOME/.config}/dotos/no-startup-sound" ] && exit 0
+sound=/usr/share/sounds/dotos/startup.wav
+[ -r "$sound" ] || exit 0
+sleep 2
+for player in pw-play paplay aplay; do
+  if command -v "$player" >/dev/null 2>&1; then
+    exec "$player" "$sound"
+  fi
+done
+exit 0

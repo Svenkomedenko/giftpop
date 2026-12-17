@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=@DOTOS_NAME@
+Description=@DOTOS_NAME@ boot splash with pulsing dots
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dotos
+ScriptFile=/usr/share/plymouth/themes/dotos/dotos.script

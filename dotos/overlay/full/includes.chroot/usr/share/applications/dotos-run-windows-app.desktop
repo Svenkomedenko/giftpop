@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Run Windows app (.exe)
+Name[hr]=Pokreni Windows aplikaciju (.exe)
+Comment=Run a Windows program with Wine
+Comment[hr]=Pokreni Windows program pomoću Winea
+Exec=wine start /unix %f
+Icon=wine
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-shortcut;

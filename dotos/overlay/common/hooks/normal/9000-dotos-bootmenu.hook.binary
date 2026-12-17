@@ -1,0 +1,124 @@
+#!/bin/sh
+# dotos: write our own boot menus into the ISO tree.
+#  - BIOS  : isolinux (isolinux/isolinux.cfg)
+#  - UEFI  : GRUB     (boot/grub/grub.cfg, loaded by live-build's EFI image)
+# Kernel/initrd names are detected, so this works with any kernel version.
+set -eu
+echo "I: dotos boot menus"
+
+[ -d binary/live ] && cd binary
+[ -d live ] || { echo "E: run from the live-build tree (binary/live missing)" >&2; exit 1; }
+
+kernel="$(ls -1 live/vmlinuz* 2>/dev/null | sort -V | tail -n 1)"
+initrd="$(ls -1 live/initrd.img* 2>/dev/null | sort -V | tail -n 1)"
+[ -n "$kernel" ] && [ -n "$initrd" ] || { echo "E: kernel/initrd not found in live/" >&2; exit 1; }
+kernel="/$kernel"; initrd="/$initrd"
+
+title="@DOTOS_EDITION_NAME@ @DOTOS_VERSION@"
+base="boot=live components quiet splash live-config.username=@DOTOS_LIVE_USER@ live-config.hostname=@DOTOS_ID@ live-config.user-fullname=@DOTOS_NAME@ live-config.timezone=@DOTOS_TIMEZONE@ @DOTOS_EXTRA_APPEND@"
+en="live-config.locales=@DOTOS_LOCALE@ live-config.keyboard-layouts=@DOTOS_KEYBOARD@"
+hr="live-config.locales=hr_HR.UTF-8 live-config.keyboard-layouts=hr"
+
+# ---------------------------------------------------------------- .disk
+mkdir -p .disk
+printf '%s (%s) amd64 - built %s\n' "$title" "@DOTOS_DEBIAN_SUITE@" "$(date -u +%Y-%m-%d)" > .disk/info
+
+# ------------------------------------------------------------- isolinux
+if [ -d isolinux ]; then
+	if [ -f isolinux/vesamenu.c32 ]; then ui="UI vesamenu.c32"; else ui="PROMPT 1"; fi
+	cat > isolinux/isolinux.cfg <<CFG
+$ui
+DEFAULT live
+TIMEOUT 50
+MENU TITLE $title
+MENU BACKGROUND /boot/dotos/isolinux-splash.png
+MENU RESOLUTION 640 480
+MENU MARGIN 10
+MENU VSHIFT 9
+MENU ROWS 6
+MENU TABMSGROW 16
+MENU CMDLINEROW 16
+MENU HELPMSGROW 17
+MENU COLOR screen       37;40   #00000000 #00000000 none
+MENU COLOR border       30;44   #00000000 #00000000 none
+MENU COLOR title        1;36;44 #ffffffff #00000000 none
+MENU COLOR sel          7;37;40 #ffffffff #c01e66f5 none
+MENU COLOR unsel        37;44   #ffc9d2e3 #00000000 none
+MENU COLOR tabmsg       31;40   #ff8a94a8 #00000000 none
+MENU COLOR hotkey       1;37;44 #ffffffff #00000000 none
+MENU COLOR hotsel       1;7;37;40 #ffffffff #c01e66f5 none
+
+LABEL live
+	MENU LABEL ^@DOTOS_NAME@ (live, install from the desktop)
+	MENU DEFAULT
+	KERNEL $kernel
+	APPEND initrd=$initrd $base $en
+
+LABEL safe
+	MENU LABEL @DOTOS_NAME@ (^safe graphics)
+	KERNEL $kernel
+	APPEND initrd=$initrd $base $en nomodeset
+
+LABEL hr
+	MENU LABEL @DOTOS_NAME@ - ^hrvatski
+	KERNEL $kernel
+	APPEND initrd=$initrd $base $hr
+
+LABEL toram
+	MENU LABEL @DOTOS_NAME@ (load into ^RAM)
+	KERNEL $kernel
+	APPEND initrd=$initrd $base $en toram
+
+LABEL hdd
+	MENU LABEL Boot from first ^hard disk
+	LOCALBOOT 0x80
+CFG
+	rm -f isolinux/live.cfg isolinux/menu.cfg isolinux/stdmenu.cfg isolinux/install.cfg 2>/dev/null || true
+fi
+
+# ----------------------------------------------------------------- GRUB
+mkdir -p boot/grub
+font=""
+for f in boot/grub/font.pf2 boot/grub/unicode.pf2 boot/grub/fonts/unicode.pf2; do
+	[ -f "$f" ] && { font="/$f"; break; }
+done
+cat > boot/grub/grub.cfg <<CFG
+# $title - GRUB menu (UEFI; BIOS uses isolinux)
+set default=0
+set timeout=5
+insmod all_video
+insmod gfxterm
+insmod png
+if [ -n "$font" ] && loadfont $font; then
+	set gfxmode=auto
+	terminal_output gfxterm
+	background_image /boot/dotos/grub-background.png
+fi
+set color_normal=light-gray/black
+set color_highlight=white/blue
+set menu_color_normal=light-gray/black
+set menu_color_highlight=white/blue
+
+menuentry "@DOTOS_NAME@ (live, install from the desktop)" --class dotos {
+	linux $kernel $base $en
+	initrd $initrd
+}
+menuentry "@DOTOS_NAME@ (safe graphics)" --class dotos {
+	linux $kernel $base $en nomodeset
+	initrd $initrd
+}
+menuentry "@DOTOS_NAME@ - hrvatski" --class dotos {
+	linux $kernel $base $hr
+	initrd $initrd
+}
+menuentry "@DOTOS_NAME@ (load into RAM)" --class dotos {
+	linux $kernel $base $en toram
+	initrd $initrd
+}
+if [ "\$grub_platform" = "efi" ]; then
+	menuentry "UEFI firmware settings" {
+		fwsetup
+	}
+fi
+CFG
+echo "I: boot menus written (kernel $kernel)"
