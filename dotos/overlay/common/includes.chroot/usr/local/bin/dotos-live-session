@@ -1,0 +1,12 @@
+#!/bin/sh
+# dotos: live-session-only helper, started from the live user's
+# autostart. Marks the installer launcher as trusted (XFCE/Thunar
+# checks a checksum stored in GIO metadata; Plasma only needs +x).
+f="${HOME}/Desktop/install-dotos.desktop"
+[ -f "$f" ] || exit 0
+if command -v gio >/dev/null 2>&1; then
+  sum="$(sha256sum "$f" | cut -d' ' -f1)"
+  gio set -t string "$f" metadata::xfce-exe-checksum "$sum" 2>/dev/null || true
+  gio set -t string "$f" metadata::trusted true 2>/dev/null || true
+fi
+exit 0

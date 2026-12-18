@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Widgets
+Name[hr]=Widgeti
+Comment=Widgets board: weather, calendar, news and more (Win+W)
+Comment[hr]=Ploča s widgetima: vrijeme, kalendar, vijesti i više (Win+W)
+Exec=/usr/bin/dotos-widgets --toggle
+Icon=dotos-widgets
+Terminal=false
+Categories=Utility;
+StartupNotify=false

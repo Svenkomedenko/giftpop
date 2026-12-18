@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "@DOTOS_PUBLISHER@"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "@DOTOS_NAME@ widgets board: weather button that opens a board of widgets (Win+W)",
+        "Icon": "dotos-widgets",
+        "Id": "org.dotos.widgets",
+        "License": "GPL-2.0-or-later",
+        "Name": "@DOTOS_NAME@ Widgets board",
+        "Version": "@DOTOS_VERSION@",
+        "Website": "@DOTOS_URL@"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

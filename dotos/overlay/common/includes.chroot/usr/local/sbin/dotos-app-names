@@ -1,0 +1,105 @@
+#!/usr/bin/python3
+"""dotos-app-names: give applications familiar, generic Start-menu names.
+
+For every row of /usr/share/dotos/apps.tsv the first desktop file that
+exists (from a comma-separated list of candidate IDs) is copied to
+/usr/local/share/applications/<same ID>. That directory comes before
+/usr/share in XDG_DATA_DIRS, so the copy *replaces* the original entry
+under the same ID: file associations, taskbar pins and favourites keep
+working, and the real application name moves to the description and
+tooltip (GenericName / Comment).
+
+Columns of apps.tsv (tab separated, '#' starts a comment):
+  key  candidate-ids  Name  Name[hr]  Description
+
+Also: --rebrand FILE NAME NAME_HR COMMENT ICON  (used by build hooks)
+"""
+import os
+import sys
+
+TABLE = "/usr/share/dotos/apps.tsv"
+SRC_DIRS = ["/usr/share/applications"]
+DEST = "/usr/local/share/applications"
+MARK = "X-Dotos-Renamed=true"
+
+
+def find_desktop(ids):
+    for i in ids:
+        for d in SRC_DIRS:
+            p = os.path.join(d, i)
+            if os.path.isfile(p):
+                return i, p
+    return None, None
+
+
+def rewrite(text, name, name_hr, comment, icon=None):
+    """Replace Name/GenericName/Comment in the [Desktop Entry] group only."""
+    out, in_main, inserted = [], False, False
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("[") and s.endswith("]"):
+            in_main = s == "[Desktop Entry]"
+            out.append(line)
+            if in_main and not inserted:
+                out.append("Name=" + name)
+                if name_hr:
+                    out.append("Name[hr]=" + name_hr)
+                out.append("GenericName=" + comment)
+                out.append("Comment=" + comment)
+                out.append(MARK)
+                inserted = True
+            continue
+        if in_main:
+            key = s.split("=", 1)[0].split("[", 1)[0].strip()
+            if key in ("Name", "GenericName", "Comment", "X-Dotos-Renamed"):
+                continue
+            if key == "X-GNOME-FullName":
+                continue
+            if icon and key == "Icon":
+                out.append("Icon=" + icon)
+                continue
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def run(quiet):
+    if not os.path.isfile(TABLE):
+        return 0
+    os.makedirs(DEST, exist_ok=True)
+    missing = []
+    with open(TABLE, encoding="utf-8") as fh:
+        for raw in fh:
+            raw = raw.rstrip("\n")
+            if not raw.strip() or raw.lstrip().startswith("#"):
+                continue
+            cols = raw.split("\t")
+            if len(cols) < 5:
+                print("dotos-app-names: bad row: %r" % raw, file=sys.stderr)
+                continue
+            key, ids, name, name_hr, desc = cols[:5]
+            did, path = find_desktop([x.strip() for x in ids.split(",") if x.strip()])
+            if not path:
+                missing.append(key)
+                continue
+            with open(path, encoding="utf-8") as fh2:
+                text = fh2.read()
+            with open(os.path.join(DEST, did), "w", encoding="utf-8") as fh3:
+                fh3.write(rewrite(text, name, name_hr, desc))
+    if missing and not quiet:
+        print("dotos-app-names: not installed: " + ", ".join(missing), file=sys.stderr)
+    return 0
+
+
+def main(argv):
+    if len(argv) >= 7 and argv[1] == "--rebrand":
+        path, name, name_hr, comment, icon = argv[2:7]
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(rewrite(text, name, name_hr, comment, icon))
+        return 0
+    return run("--quiet" in argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

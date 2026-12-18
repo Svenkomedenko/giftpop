@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=dotos Lite first-run setup
+Exec=/usr/bin/dotos-theme firstrun
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,50 @@
+#!/bin/sh
+# dotos: brand the Calamares installer and make bootloader setup robust.
+set -eu
+echo "I: dotos installer branding"
+
+settings=/etc/calamares/settings.conf
+if [ -f "$settings" ]; then
+	sed -i -E 's/^branding:.*/branding: dotos/' "$settings"
+	grep -q '^branding: dotos' "$settings" || { echo "E: could not set Calamares branding" >&2; exit 1; }
+else
+	echo "E: $settings not found (is calamares-settings-debian installed?)" >&2
+	exit 1
+fi
+
+# Re-label every launcher that starts the installer.
+for f in /usr/share/applications/*.desktop; do
+	[ -f "$f" ] || continue
+	if grep -qE '^Exec=.*(calamares|calamares-install-debian)' "$f"; then
+		/usr/local/sbin/dotos-app-names --rebrand "$f" \
+			"Install @DOTOS_NAME@" "Instaliraj @DOTOS_NAME@" \
+			"Install @DOTOS_EDITION_NAME@ (Calamares)" "dotos-installer"
+	fi
+done
+
+# Debian's bootloader-config helper installs the right GRUB flavour from
+# the ISO pool. If that ever fails, the preinstalled grub-*-bin packages
+# still let Calamares' bootloader module run grub-install, so do not
+# abort the whole installation.
+helper=/usr/share/calamares/helpers/calamares-bootloader-config
+if [ -e "$helper" ] && ! dpkg-divert --list "$helper" | grep -q '\.debian'; then
+	dpkg-divert --local --rename --divert "${helper}.debian" --add "$helper"
+	cat > "$helper" <<'WRAP'
+#!/bin/sh
+# dotos wrapper around calamares-settings-debian's bootloader-config helper
+if /usr/share/calamares/helpers/calamares-bootloader-config.debian "$@"; then
+	exit 0
+fi
+echo "dotos: bootloader-config failed; continuing with preinstalled GRUB binaries" >&2
+exit 0
+WRAP
+	chmod 0755 "$helper"
+elif [ ! -e "$helper" ]; then
+	echo "W: $helper not found; Calamares bootloader step is not wrapped" >&2
+fi
+
+# dotos puts its own "Install dotos" icon on the live desktop
+# (lib/live/config/2000-dotos-live), so hide Debian's duplicate.
+if [ -f /etc/xdg/autostart/calamares-desktop-icon.desktop ]; then
+	echo "Hidden=true" >> /etc/xdg/autostart/calamares-desktop-icon.desktop
+fi

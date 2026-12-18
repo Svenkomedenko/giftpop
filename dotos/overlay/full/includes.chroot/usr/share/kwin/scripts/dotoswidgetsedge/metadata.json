@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "@DOTOS_PUBLISHER@"
+            }
+        ],
+        "Description": "Open the @DOTOS_NAME@ widgets board from the left screen edge",
+        "EnabledByDefault": true,
+        "Id": "dotoswidgetsedge",
+        "License": "GPL-2.0-or-later",
+        "Name": "@DOTOS_NAME@ widgets edge"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

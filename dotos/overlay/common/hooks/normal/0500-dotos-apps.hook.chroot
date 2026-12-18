@@ -1,0 +1,12 @@
+#!/bin/sh
+# dotos: familiar app names, default browser, caches.
+set -eu
+echo "I: dotos application names and defaults"
+/usr/local/sbin/dotos-app-names
+if [ -x /usr/bin/firefox-esr ]; then
+	update-alternatives --set x-www-browser /usr/bin/firefox-esr || true
+	update-alternatives --set gnome-www-browser /usr/bin/firefox-esr || true
+fi
+update-desktop-database -q /usr/local/share/applications /usr/share/applications || true
+gtk-update-icon-cache -f -q /usr/share/icons/hicolor || true
+fc-cache -f >/dev/null 2>&1 || true

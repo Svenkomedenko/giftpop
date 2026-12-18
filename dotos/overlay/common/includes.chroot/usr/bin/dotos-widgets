@@ -1,0 +1,1530 @@
+#!/usr/bin/python3
+# -*- coding: utf-8 -*-
+"""dotos-widgets — the dotos widgets board and its helper commands.
+
+GUI (dotos Lite, GTK 3):
+    dotos-widgets                 show the board
+    dotos-widgets --toggle        show/hide the board (Win+W, panel button)
+    dotos-widgets --settings      open the board settings
+    dotos-widgets --desktop       restore widgets pinned to the desktop
+
+Helpers (both editions, standard library only, print JSON or text):
+    dotos-widgets panel           genmon output for the XFCE weather button
+    dotos-widgets refresh-weather update the weather cache (network)
+    dotos-widgets events [DAYS]   upcoming events from local iCalendar files
+    dotos-widgets worldclock TZ…  local time in other time zones
+    dotos-widgets battery         battery state
+    dotos-widgets edge            left-screen-edge watcher (XFCE, xdotool)
+    dotos-widgets kwin-edge-sync ID   tell the KWin edge script the applet id
+
+Data sources (no API keys): Open-Meteo (weather, CC BY 4.0),
+RSS feeds chosen by the user, European Central Bank reference rates.
+Network data is cached and refreshed at most every 30 minutes; when
+offline the board shows a friendly "No connection" state.
+"""
+
+import ast
+import datetime as dt
+import glob
+import json
+import operator
+import os
+import random
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+APP_ID = "org.dotos.Widgets"
+HOME = os.path.expanduser("~")
+CONF_DIR = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config")), "dotos-widgets")
+DATA_DIR = os.path.join(os.environ.get("XDG_DATA_HOME", os.path.join(HOME, ".local", "share")), "dotos-widgets")
+CACHE_DIR = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache")), "dotos-widgets")
+SYSTEM_DEFAULTS = "/usr/share/dotos/widgets/defaults.json"
+REFRESH_SECONDS = 30 * 60          # never fetch network data more often
+USER_AGENT = "dotos-widgets/1.0 (+desktop widgets board)"
+
+FALLBACK_DEFAULTS = {
+    "enabled": True,
+    "edge": True,
+    "location": {"name": "Zagreb, Croatia", "lat": 45.815, "lon": 15.9819, "confirmed": False},
+    "units": "celsius",
+    "feeds": [
+        {"name": "Index.hr", "url": "https://www.index.hr/rss"},
+        {"name": "BBC News - World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
+        {"name": "Wikinews", "url": "https://en.wikinews.org/w/index.php?title=Special:NewsFeed&feed=rss"},
+    ],
+    "links": [
+        {"name": "Wikipedia", "url": "https://hr.wikipedia.org"},
+        {"name": "OpenStreetMap", "url": "https://www.openstreetmap.org"},
+        {"name": "Debian", "url": "https://www.debian.org"},
+        {"name": "Flathub", "url": "https://flathub.org"},
+    ],
+    "photo_folder": "~/Pictures",
+    "world_clocks": ["Europe/London", "America/New_York", "Asia/Tokyo"],
+    "currency": {"from": "EUR", "to": "USD"},
+    "widgets": [
+        {"type": "weather", "size": "medium"},
+        {"type": "clock", "size": "small"},
+        {"type": "todo", "size": "small"},
+        {"type": "note", "size": "small"},
+        {"type": "photos", "size": "small"},
+        {"type": "media", "size": "medium"},
+        {"type": "sysmon", "size": "small"},
+        {"type": "links", "size": "small"},
+        {"type": "news", "size": "large"},
+    ],
+}
+
+# WMO weather interpretation codes -> (icon name, English text, Croatian text)
+WMO = {
+    0: ("weather-clear", "Clear sky", "Vedro"),
+    1: ("weather-few-clouds", "Mainly clear", "Pretežno vedro"),
+    2: ("weather-few-clouds", "Partly cloudy", "Djelomično oblačno"),
+    3: ("weather-overcast", "Overcast", "Oblačno"),
+    45: ("weather-fog", "Fog", "Magla"),
+    48: ("weather-fog", "Rime fog", "Magla s injem"),
+    51: ("weather-showers-scattered", "Light drizzle", "Slaba rosulja"),
+    53: ("weather-showers-scattered", "Drizzle", "Rosulja"),
+    55: ("weather-showers", "Dense drizzle", "Jaka rosulja"),
+    56: ("weather-freezing-rain", "Freezing drizzle", "Ledena rosulja"),
+    57: ("weather-freezing-rain", "Freezing drizzle", "Ledena rosulja"),
+    61: ("weather-showers-scattered", "Light rain", "Slaba kiša"),
+    63: ("weather-showers", "Rain", "Kiša"),
+    65: ("weather-showers", "Heavy rain", "Jaka kiša"),
+    66: ("weather-freezing-rain", "Freezing rain", "Ledena kiša"),
+    67: ("weather-freezing-rain", "Freezing rain", "Ledena kiša"),
+    71: ("weather-snow-scattered", "Light snow", "Slab snijeg"),
+    73: ("weather-snow", "Snow", "Snijeg"),
+    75: ("weather-snow", "Heavy snow", "Jak snijeg"),
+    77: ("weather-snow", "Snow grains", "Zrnati snijeg"),
+    80: ("weather-showers-scattered", "Rain showers", "Pljuskovi"),
+    81: ("weather-showers", "Rain showers", "Pljuskovi"),
+    82: ("weather-showers", "Violent showers", "Jaki pljuskovi"),
+    85: ("weather-snow-scattered", "Snow showers", "Snježni pljuskovi"),
+    86: ("weather-snow", "Snow showers", "Snježni pljuskovi"),
+    95: ("weather-storm", "Thunderstorm", "Grmljavina"),
+    96: ("weather-storm", "Thunderstorm, hail", "Grmljavina s tučom"),
+    99: ("weather-storm", "Thunderstorm, hail", "Grmljavina s tučom"),
+}
+
+GALLERY = [
+    # type, title, Croatian title, default size
+    ("weather", "Weather", "Vrijeme", "medium"),
+    ("clock", "Clock & calendar", "Sat i kalendar", "small"),
+    ("todo", "To-do", "Zadaci", "small"),
+    ("note", "Sticky note", "Bilješka", "small"),
+    ("photos", "Photos", "Fotografije", "small"),
+    ("media", "Media", "Mediji", "medium"),
+    ("sysmon", "System monitor", "Nadzor sustava", "small"),
+    ("news", "News", "Vijesti", "large"),
+    ("links", "Quick links", "Brze poveznice", "small"),
+    ("worldclock", "World clock", "Svjetski sat", "small"),
+    ("timer", "Timer & stopwatch", "Odbrojavanje i štoperica", "small"),
+    ("calculator", "Calculator", "Kalkulator", "small"),
+    ("battery", "Battery", "Baterija", "small"),
+    ("currency", "Currency converter", "Pretvornik valuta", "small"),
+    ("puzzle", "Daily puzzle", "Dnevna zagonetka", "small"),
+]
+CROATIAN = os.environ.get("LANG", "").startswith("hr")
+
+
+def tr(en, hr):
+    return hr if CROATIAN else en
+
+
+# --------------------------------------------------------------------------
+# configuration and cache
+# --------------------------------------------------------------------------
+def load_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=2)
+    os.replace(tmp, path)
+
+
+def load_config():
+    cfg = json.loads(json.dumps(FALLBACK_DEFAULTS))
+    cfg.update(load_json(SYSTEM_DEFAULTS, {}))
+    cfg.update(load_json(os.path.join(CONF_DIR, "config.json"), {}))
+    return cfg
+
+
+def save_config(cfg):
+    save_json(os.path.join(CONF_DIR, "config.json"), cfg)
+
+
+def cache_get(name, max_age=REFRESH_SECONDS):
+    """Return (data, fresh) from the cache."""
+    path = os.path.join(CACHE_DIR, name + ".json")
+    data = load_json(path, None)
+    if data is None:
+        return None, False
+    fresh = (time.time() - data.get("_time", 0)) < max_age
+    return data, fresh
+
+
+def cache_put(name, data):
+    data = dict(data)
+    data["_time"] = time.time()
+    save_json(os.path.join(CACHE_DIR, name + ".json"), data)
+    return data
+
+
+def http_get(url, timeout=10):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+# --------------------------------------------------------------------------
+# data back-ends (no GUI imports here)
+# --------------------------------------------------------------------------
+def fetch_weather(cfg):
+    loc = cfg["location"]
+    unit = "fahrenheit" if cfg.get("units") == "fahrenheit" else "celsius"
+    q = urllib.parse.urlencode({
+        "latitude": loc["lat"], "longitude": loc["lon"],
+        "current": "temperature_2m,weather_code,is_day,wind_speed_10m,relative_humidity_2m",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min",
+        "timezone": "auto", "forecast_days": 6, "temperature_unit": unit,
+    })
+    raw = json.loads(http_get("https://api.open-meteo.com/v1/forecast?" + q))
+    return cache_put("weather", {"location": loc["name"], "data": raw})
+
+
+def weather(cfg, allow_network=True):
+    data, fresh = cache_get("weather")
+    if data and data.get("location") != cfg["location"]["name"]:
+        data, fresh = None, False
+    if fresh or not allow_network:
+        return data, None
+    try:
+        return fetch_weather(cfg), None
+    except Exception as exc:  # offline or service unreachable
+        return data, exc
+
+
+def geocode(name):
+    q = urllib.parse.urlencode({"name": name, "count": 8, "language": "hr" if CROATIAN else "en", "format": "json"})
+    raw = json.loads(http_get("https://geocoding-api.open-meteo.com/v1/search?" + q))
+    out = []
+    for r in raw.get("results", []) or []:
+        label = ", ".join(x for x in (r.get("name"), r.get("admin1"), r.get("country")) if x)
+        out.append({"name": label, "lat": r["latitude"], "lon": r["longitude"], "confirmed": True})
+    return out
+
+
+def fetch_news(cfg, limit=12):
+    data, fresh = cache_get("news")
+    if fresh and data:
+        return data, None
+    items, err = [], None
+    for feed in cfg.get("feeds", []):
+        try:
+            root = ET.fromstring(http_get(feed["url"]))
+        except Exception as exc:
+            err = exc
+            continue
+        entries = root.findall(".//item")
+        atom = "{http://www.w3.org/2005/Atom}"
+        if not entries:
+            entries = root.findall(".//" + atom + "entry")
+        for e in entries[:6]:
+            title = (e.findtext("title") or e.findtext(atom + "title") or "").strip()
+            link = (e.findtext("link") or "").strip()
+            if not link:
+                le = e.find(atom + "link")
+                link = le.get("href", "") if le is not None else ""
+            if title:
+                items.append({"source": feed.get("name", ""), "title": title, "link": link})
+    if items:
+        random.Random(int(time.time() // REFRESH_SECONDS)).shuffle(items)
+        return cache_put("news", {"items": items[:limit]}), None
+    return data, err or RuntimeError("no items")
+
+
+def fetch_rates():
+    data, fresh = cache_get("rates")
+    if fresh and data:
+        return data, None
+    try:
+        root = ET.fromstring(http_get("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"))
+        rates = {"EUR": 1.0}
+        for cube in root.iter():
+            if cube.get("currency") and cube.get("rate"):
+                rates[cube.get("currency")] = float(cube.get("rate"))
+        return cache_put("rates", {"rates": rates}), None
+    except Exception as exc:
+        return data, exc
+
+
+def _ics_unfold(text):
+    out = []
+    for line in text.splitlines():
+        if line[:1] in (" ", "\t") and out:
+            out[-1] += line[1:]
+        else:
+            out.append(line)
+    return out
+
+
+def _ics_date(value):
+    value = value.strip()
+    try:
+        if len(value) == 8:
+            return dt.datetime.strptime(value, "%Y%m%d"), True
+        if value.endswith("Z"):
+            d = dt.datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
+            return d.astimezone().replace(tzinfo=None), False
+        return dt.datetime.strptime(value[:15], "%Y%m%dT%H%M%S"), False
+    except ValueError:
+        return None, False
+
+
+def calendar_files():
+    pats = [
+        "~/.local/share/korganizer/*.ics",
+        "~/.local/share/akonadi_ical_resource_*/*.ics",
+        "~/.local/share/evolution/calendar/*/calendar.ics",
+        "~/.local/share/dotos-widgets/*.ics",
+    ]
+    files = []
+    for p in pats:
+        files.extend(glob.glob(os.path.expanduser(p)))
+    return files
+
+
+def upcoming_events(days=7, limit=6):
+    now = dt.datetime.now()
+    until = now + dt.timedelta(days=days)
+    events = []
+    for path in calendar_files():
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                lines = _ics_unfold(fh.read())
+        except OSError:
+            continue
+        cur = None
+        for line in lines:
+            if line == "BEGIN:VEVENT":
+                cur = {}
+            elif line == "END:VEVENT" and cur is not None:
+                start = cur.get("start")
+                if start and now - dt.timedelta(hours=1) <= start <= until:
+                    events.append(cur)
+                cur = None
+            elif cur is not None and ":" in line:
+                key, val = line.split(":", 1)
+                name = key.split(";", 1)[0]
+                if name == "DTSTART":
+                    cur["start"], cur["allday"] = _ics_date(val)
+                elif name == "SUMMARY":
+                    cur["summary"] = val.replace("\\,", ",").replace("\\n", " ")
+    events.sort(key=lambda e: e["start"])
+    return [{"summary": e.get("summary", "(no title)"),
+             "start": e["start"].isoformat(timespec="minutes"),
+             "allday": e.get("allday", False)} for e in events[:limit]]
+
+
+def battery_state():
+    for bat in sorted(glob.glob("/sys/class/power_supply/BAT*")):
+        def rd(n):
+            try:
+                with open(os.path.join(bat, n)) as fh:
+                    return fh.read().strip()
+            except OSError:
+                return ""
+        return {"present": True, "percent": int(rd("capacity") or 0), "status": rd("status") or "Unknown"}
+    return {"present": False}
+
+
+def world_times(zones):
+    from zoneinfo import ZoneInfo
+    out = []
+    for z in zones:
+        try:
+            now = dt.datetime.now(ZoneInfo(z))
+            out.append({"zone": z, "city": z.split("/")[-1].replace("_", " "),
+                        "time": now.strftime("%H:%M"), "day": now.strftime("%a")})
+        except Exception:
+            continue
+    return out
+
+
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+        ast.Div: operator.truediv, ast.Mod: operator.mod, ast.Pow: operator.pow,
+        ast.USub: operator.neg, ast.UAdd: operator.pos}
+
+
+def safe_eval(expr):
+    """Evaluate + - * / % ** and parentheses on numbers only."""
+    expr = expr.replace("×", "*").replace("÷", "/").replace(",", ".")
+
+    def ev(n):
+        if isinstance(n, ast.Expression):
+            return ev(n.body)
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
+            if isinstance(n.op, ast.Pow) and abs(ev(n.right)) > 100:
+                raise ValueError("exponent too large")
+            return _OPS[type(n.op)](ev(n.left), ev(n.right))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in _OPS:
+            return _OPS[type(n.op)](ev(n.operand))
+        raise ValueError("unsupported")
+    return ev(ast.parse(expr, mode="eval"))
+
+
+def daily_puzzle_seed():
+    return int(dt.date.today().strftime("%Y%m%d"))
+
+
+def lights_out_board(seed, n=5, presses=9):
+    rng = random.Random(seed)
+    board = [[False] * n for _ in range(n)]
+    for _ in range(presses):
+        lights_out_press(board, rng.randrange(n), rng.randrange(n))
+    if not any(any(r) for r in board):
+        lights_out_press(board, 2, 2)
+    return board
+
+
+def lights_out_press(board, r, c):
+    n = len(board)
+    for dr, dc in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        rr, cc = r + dr, c + dc
+        if 0 <= rr < n and 0 <= cc < n:
+            board[rr][cc] = not board[rr][cc]
+
+
+def xpad_note_file():
+    files = glob.glob(os.path.join(HOME, ".config", "xpad", "content-*"))
+    return max(files, key=os.path.getmtime) if files else None
+
+
+# --------------------------------------------------------------------------
+# CLI helpers
+# --------------------------------------------------------------------------
+def cmd_panel():
+    """genmon output: weather icon + temperature, click toggles the board."""
+    cfg = load_config()
+    if not cfg.get("enabled", True):
+        print("<txt></txt>")
+        return 0
+    data, fresh = cache_get("weather")
+    if not fresh:
+        # refresh in the background; never block the panel
+        try:
+            subprocess.Popen([sys.argv[0], "refresh-weather"], stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            pass
+    icon, text, tip = "weather-few-clouds", tr("Widgets", "Widgeti"), tr("Widgets (Win+W)", "Widgeti (Win+W)")
+    if data:
+        cur = data["data"].get("current", {})
+        wi = WMO.get(cur.get("weather_code"), WMO[3])
+        icon = wi[0] + ("" if cur.get("is_day", 1) else "-night")
+        if icon.endswith("-night") and wi[0] not in ("weather-clear", "weather-few-clouds"):
+            icon = wi[0]
+        text = " %d°" % round(cur.get("temperature_2m", 0))
+        tip = "%s: %s, %s" % (data.get("location", ""), tr(wi[1], wi[2]), text.strip())
+    print("<icon>%s</icon><txt>%s</txt><txtclick>%s --toggle</txtclick><iconclick>%s --toggle</iconclick><tool>%s</tool>"
+          % (icon, text, sys.argv[0], sys.argv[0], tip))
+    return 0
+
+
+def cmd_edge():
+    cfg = load_config()
+    if not (cfg.get("enabled", True) and cfg.get("edge", True)):
+        return 0
+    if not shutil.which("xdotool"):
+        return 0
+    time.sleep(45)  # never compete with the login itself
+    os.execvp("xdotool", ["xdotool", "behave_screen_edge", "--delay", "250", "--quiesce", "1500",
+                          "left", "exec", sys.argv[0], "--toggle"])
+    return 0
+
+
+def cmd_kwin_edge_sync(applet_id):
+    """Store the board applet id for the KWin left-edge script (full edition)."""
+    group = ["--file", "kwinrc", "--group", "Script-dotoswidgetsedge", "--key", "AppletId"]
+    try:
+        cur = subprocess.run(["kreadconfig6"] + group, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return 1
+    if cur != str(applet_id):
+        subprocess.run(["kwriteconfig6"] + group + [str(applet_id)], check=False)
+        subprocess.run(["dbus-send", "--session", "--type=method_call", "--dest=org.kde.KWin",
+                        "/KWin", "org.kde.KWin.reconfigure"], check=False)
+    return 0
+
+
+def cli(argv):
+    cmd = argv[1]
+    if cmd == "panel":
+        return cmd_panel()
+    if cmd == "refresh-weather":
+        try:
+            fetch_weather(load_config())
+        except Exception:
+            return 1
+        return 0
+    if cmd == "events":
+        print(json.dumps(upcoming_events(int(argv[2]) if len(argv) > 2 else 7), ensure_ascii=False))
+        return 0
+    if cmd == "worldclock":
+        print(json.dumps(world_times(argv[2:]), ensure_ascii=False))
+        return 0
+    if cmd == "battery":
+        print(json.dumps(battery_state()))
+        return 0
+    if cmd == "edge":
+        return cmd_edge()
+    if cmd == "kwin-edge-sync" and len(argv) > 2:
+        return cmd_kwin_edge_sync(argv[2])
+    print(__doc__)
+    return 2
+
+
+# --------------------------------------------------------------------------
+# GTK 3 board (dotos Lite)
+# --------------------------------------------------------------------------
+def run_gui(argv):
+    import gi
+    gi.require_version("Gtk", "3.0")
+    gi.require_version("Gdk", "3.0")
+    gi.require_version("GdkPixbuf", "2.0")
+    gi.require_version("Pango", "1.0")
+    from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
+
+    CSS = b"""
+    .dotos-board { background-color: @theme_bg_color; }
+    .dotos-card { background-color: @theme_base_color; border-radius: 14px;
+                  border: 1px solid alpha(@theme_fg_color, 0.10); padding: 12px; }
+    .dotos-card-title { font-weight: 600; opacity: 0.75; }
+    .dotos-big { font-size: 26pt; font-weight: 300; }
+    .dotos-dim { opacity: 0.65; }
+    .dotos-accent { color: #1E66F5; }
+    .dotos-header { font-size: 15pt; font-weight: 600; }
+    .dotos-banner { background-color: alpha(#1E66F5, 0.12); border-radius: 10px; padding: 6px; }
+    .dotos-light-on { background-image: none; background-color: #1E66F5; }
+    .dotos-light-off { background-image: none; background-color: alpha(@theme_fg_color, 0.12); }
+    """
+
+    def label(text="", css=None, wrap=False, xalign=0.0, ellipsize=False):
+        lb = Gtk.Label(label=text, xalign=xalign)
+        if wrap:
+            lb.set_line_wrap(True)
+            lb.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        if ellipsize:
+            lb.set_ellipsize(Pango.EllipsizeMode.END)
+        for c in (css or "").split():
+            lb.get_style_context().add_class(c)
+        return lb
+
+    def open_uri(uri):
+        try:
+            Gio.AppInfo.launch_default_for_uri(uri, None)
+        except GLib.Error:
+            subprocess.Popen(["xdg-open", uri])
+
+    def run_bg(func, done):
+        """Run func() in a thread, deliver (result, error) on the GTK thread."""
+        def work():
+            try:
+                res = func()
+            except Exception as exc:  # network etc.
+                res = (None, exc)
+            GLib.idle_add(done, res)
+        threading.Thread(target=work, daemon=True).start()
+
+    # ------------------------------------------------------------ widgets
+    class Widget:
+        kind = ""
+        title = ""
+        timer_ms = 0          # periodic update while visible (0 = none)
+
+        def __init__(self, app, spec):
+            self.app, self.spec = app, spec
+            self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            self.build()
+
+        def build(self):
+            pass
+
+        def update(self):
+            pass
+
+    class Weather(Widget):
+        kind, title = "weather", tr("Weather", "Vrijeme")
+
+        def build(self):
+            self.banner = Gtk.Box(spacing=6)
+            self.banner.get_style_context().add_class("dotos-banner")
+            self.banner.pack_start(label(tr("Location: Zagreb, Croatia (default)", "Lokacija: Zagreb (zadano)"),
+                                         wrap=True), True, True, 0)
+            b = Gtk.Button(label=tr("Change", "Promijeni"))
+            b.connect("clicked", lambda *_: self.app.location_dialog())
+            self.banner.pack_start(b, False, False, 0)
+            self.banner.set_no_show_all(True)
+            self.box.pack_start(self.banner, False, False, 0)
+            row = Gtk.Box(spacing=12)
+            self.icon = Gtk.Image.new_from_icon_name("weather-few-clouds", Gtk.IconSize.DIALOG)
+            self.icon.set_pixel_size(64)
+            self.temp = label("--°", "dotos-big")
+            col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            self.desc = label("", wrap=True)
+            self.place = label("", "dotos-dim", ellipsize=True)
+            col.pack_start(self.desc, False, False, 0)
+            col.pack_start(self.place, False, False, 0)
+            row.pack_start(self.icon, False, False, 0)
+            row.pack_start(self.temp, False, False, 0)
+            row.pack_start(col, True, True, 0)
+            self.box.pack_start(row, False, False, 0)
+            self.days = Gtk.Box(spacing=4, homogeneous=True)
+            self.box.pack_start(self.days, False, False, 0)
+            self.status = label("", "dotos-dim", wrap=True)
+            self.box.pack_start(self.status, False, False, 0)
+            self.box.pack_end(label(tr("Weather data: Open-Meteo.com (CC BY 4.0)",
+                                       "Podaci: Open-Meteo.com (CC BY 4.0)"), "dotos-dim"), False, False, 0)
+
+        def update(self):
+            cfg = self.app.cfg
+            self.banner.set_visible(not cfg["location"].get("confirmed"))
+            for ch in self.banner.get_children():
+                ch.set_visible(True)
+            run_bg(lambda: weather(cfg), self.show)
+
+        def show(self, res):
+            data, err = res
+            for ch in self.days.get_children():
+                self.days.remove(ch)
+            if not data:
+                self.icon.set_from_icon_name("weather-none-available", Gtk.IconSize.DIALOG)
+                self.temp.set_text("--°")
+                self.desc.set_text(tr("No connection", "Nema veze"))
+                self.status.set_text(tr("Weather will appear when you are online.",
+                                        "Vrijeme će se prikazati kad budete na mreži."))
+                return False
+            raw = data["data"]
+            cur = raw.get("current", {})
+            wi = WMO.get(cur.get("weather_code"), WMO[3])
+            self.icon.set_from_icon_name(wi[0], Gtk.IconSize.DIALOG)
+            self.temp.set_text("%d°" % round(cur.get("temperature_2m", 0)))
+            self.desc.set_text("%s · %d%% · %d km/h" % (tr(wi[1], wi[2]), cur.get("relative_humidity_2m", 0),
+                                                       round(cur.get("wind_speed_10m", 0))))
+            self.place.set_text(data.get("location", ""))
+            daily = raw.get("daily", {})
+            for i, day in enumerate((daily.get("time") or [])[1:6], start=1):
+                d = dt.date.fromisoformat(day)
+                cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                cell.pack_start(label(d.strftime("%a"), xalign=0.5), False, False, 0)
+                img = Gtk.Image.new_from_icon_name(WMO.get(daily["weather_code"][i], WMO[3])[0], Gtk.IconSize.LARGE_TOOLBAR)
+                cell.pack_start(img, False, False, 0)
+                cell.pack_start(label("%d° / %d°" % (round(daily["temperature_2m_max"][i]),
+                                                     round(daily["temperature_2m_min"][i])), xalign=0.5), False, False, 0)
+                self.days.pack_start(cell, True, True, 0)
+            self.days.show_all()
+            when = dt.datetime.fromtimestamp(data.get("_time", time.time())).strftime("%H:%M")
+            self.status.set_text((tr("No connection — last update ", "Nema veze — zadnje ažuriranje ") + when)
+                                 if err else tr("Updated ", "Ažurirano ") + when)
+            return False
+
+    class Clock(Widget):
+        kind, title, timer_ms = "clock", tr("Clock & calendar", "Sat i kalendar"), 30000
+
+        def build(self):
+            self.time = label("", "dotos-big")
+            self.date = label("", "dotos-dim")
+            self.events = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            for w in (self.time, self.date):
+                self.box.pack_start(w, False, False, 0)
+            self.box.pack_start(label(tr("Upcoming", "Nadolazeće"), "dotos-card-title"), False, False, 4)
+            self.box.pack_start(self.events, False, False, 0)
+            b = Gtk.Button(label=tr("Open Calendar", "Otvori kalendar"))
+            b.connect("clicked", lambda *_: subprocess.Popen(["gnome-calendar"]))
+            self.box.pack_end(b, False, False, 0)
+
+        def update(self):
+            now = dt.datetime.now()
+            self.time.set_text(now.strftime("%H:%M"))
+            self.date.set_text(now.strftime("%A, %d. %B %Y"))
+            for ch in self.events.get_children():
+                self.events.remove(ch)
+            evs = upcoming_events()
+            if not evs:
+                self.events.pack_start(label(tr("No upcoming events", "Nema nadolazećih događaja"), "dotos-dim"),
+                                       False, False, 0)
+            for e in evs:
+                s = dt.datetime.fromisoformat(e["start"])
+                when = s.strftime("%d.%m.") if e["allday"] else s.strftime("%d.%m. %H:%M")
+                self.events.pack_start(label("%s  %s" % (when, e["summary"]), ellipsize=True), False, False, 0)
+            self.events.show_all()
+
+    class Todo(Widget):
+        kind, title = "todo", tr("To-do", "Zadaci")
+        path = os.path.join(DATA_DIR, "todo.json")
+
+        def build(self):
+            self.items = load_json(self.path, [])
+            self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+            entry = Gtk.Entry(placeholder_text=tr("Add a task and press Enter", "Dodaj zadatak i pritisni Enter"))
+            entry.connect("activate", self.add)
+            self.box.pack_start(entry, False, False, 0)
+            self.box.pack_start(self.list, False, False, 0)
+            clear = Gtk.Button(label=tr("Clear completed", "Obriši dovršene"))
+            clear.connect("clicked", self.clear)
+            self.box.pack_end(clear, False, False, 0)
+            self.render()
+
+        def render(self):
+            for ch in self.list.get_children():
+                self.list.remove(ch)
+            for i, it in enumerate(self.items):
+                cb = Gtk.CheckButton(label=it["text"])
+                cb.set_active(it.get("done", False))
+                cb.connect("toggled", self.toggled, i)
+                self.list.pack_start(cb, False, False, 0)
+            self.list.show_all()
+
+        def save(self):
+            save_json(self.path, self.items)
+
+        def add(self, entry):
+            t = entry.get_text().strip()
+            if t:
+                self.items.append({"text": t, "done": False})
+                entry.set_text("")
+                self.save()
+                self.render()
+
+        def toggled(self, cb, i):
+            self.items[i]["done"] = cb.get_active()
+            self.save()
+
+        def clear(self, *_):
+            self.items = [i for i in self.items if not i.get("done")]
+            self.save()
+            self.render()
+
+    class Note(Widget):
+        kind, title = "note", tr("Sticky note", "Bilješka")
+
+        def build(self):
+            self.file = xpad_note_file() or os.path.join(DATA_DIR, "note.txt")
+            tv = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
+            tv.set_size_request(-1, 110)
+            self.buf = tv.get_buffer()
+            try:
+                with open(self.file, encoding="utf-8") as fh:
+                    self.buf.set_text(fh.read())
+            except OSError:
+                self.buf.set_text("")
+            self.buf.connect("changed", self.changed)
+            self._pending = None
+            self.box.pack_start(tv, True, True, 0)
+            src = tr("Synced with Sticky Notes (Xpad)", "Sinkronizirano s Ljepljivim bilješkama") \
+                if "xpad" in self.file else tr("Saved on this computer", "Spremljeno na ovom računalu")
+            self.box.pack_end(label(src, "dotos-dim"), False, False, 0)
+
+        def changed(self, *_):
+            if self._pending:
+                GLib.source_remove(self._pending)
+            self._pending = GLib.timeout_add(800, self.save)
+
+        def save(self):
+            self._pending = None
+            os.makedirs(os.path.dirname(self.file), exist_ok=True)
+            s, e = self.buf.get_bounds()
+            with open(self.file, "w", encoding="utf-8") as fh:
+                fh.write(self.buf.get_text(s, e, False))
+            return False
+
+    class Photos(Widget):
+        kind, title, timer_ms = "photos", tr("Photos", "Fotografije"), 20000
+
+        def build(self):
+            self.img = Gtk.Image()
+            ev = Gtk.EventBox()
+            ev.add(self.img)
+            ev.connect("button-press-event", lambda *_: self.current and open_uri("file://" + self.current))
+            self.box.pack_start(ev, True, True, 0)
+            self.caption = label("", "dotos-dim", ellipsize=True)
+            self.box.pack_start(self.caption, False, False, 0)
+            self.current, self.idx = None, -1
+
+        def update(self):
+            folder = os.path.expanduser(self.app.cfg.get("photo_folder", "~/Pictures"))
+            exts = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
+            files = []
+            for root, _d, fs in os.walk(folder):
+                files += [os.path.join(root, f) for f in fs if f.lower().endswith(exts)]
+                if len(files) > 500:
+                    break
+            if not files:
+                self.img.set_from_icon_name("image-x-generic", Gtk.IconSize.DIALOG)
+                self.caption.set_text(tr("Add photos to ", "Dodajte fotografije u ") + folder)
+                return
+            files.sort()
+            self.idx = (self.idx + 1) % len(files)
+            self.current = files[self.idx]
+            width = 360 if self.spec.get("size") != "small" else 170
+            try:
+                pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(self.current, width, width * 3 // 4, True)
+                self.img.set_from_pixbuf(pb)
+                self.caption.set_text(os.path.basename(self.current))
+            except GLib.Error:
+                self.caption.set_text(os.path.basename(self.current))
+
+    class Media(Widget):
+        kind, title, timer_ms = "media", tr("Media", "Mediji"), 3000
+
+        def build(self):
+            self.track = label(tr("Nothing playing", "Ništa se ne reproducira"), wrap=True)
+            self.artist = label("", "dotos-dim", ellipsize=True)
+            row = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+            for icon, act in (("media-skip-backward", "previous"), ("media-playback-start", "play-pause"),
+                              ("media-skip-forward", "next")):
+                b = Gtk.Button.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR)
+                b.connect("clicked", self.act, act)
+                row.pack_start(b, False, False, 0)
+                if act == "play-pause":
+                    self.play_btn = b
+            for w in (self.track, self.artist):
+                self.box.pack_start(w, False, False, 0)
+            self.box.pack_end(row, False, False, 0)
+
+        def act(self, _b, action):
+            subprocess.run(["playerctl", action], check=False, capture_output=True)
+            self.update()
+
+        def update(self):
+            try:
+                out = subprocess.run(["playerctl", "metadata", "--format", "{{status}}\t{{artist}}\t{{title}}"],
+                                     capture_output=True, text=True, timeout=3).stdout.strip()
+            except (OSError, subprocess.TimeoutExpired):
+                out = ""
+            if not out:
+                self.track.set_text(tr("Nothing playing", "Ništa se ne reproducira"))
+                self.artist.set_text("")
+                return
+            status, artist, title = (out.split("\t") + ["", "", ""])[:3]
+            self.track.set_text(title or tr("Unknown title", "Nepoznat naslov"))
+            self.artist.set_text(artist)
+            icon = "media-playback-pause" if status == "Playing" else "media-playback-start"
+            self.play_btn.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.LARGE_TOOLBAR))
+
+    class Sysmon(Widget):
+        kind, title, timer_ms = "sysmon", tr("System monitor", "Nadzor sustava"), 3000
+
+        def build(self):
+            self.bars = {}
+            for key, name in (("cpu", "CPU"), ("ram", "RAM"), ("disk", tr("Disk", "Disk"))):
+                row = Gtk.Box(spacing=6)
+                row.pack_start(label(name), False, False, 0)
+                lv = Gtk.LevelBar(min_value=0, max_value=100)
+                lv.set_hexpand(True)
+                val = label("", xalign=1.0)
+                val.set_width_chars(5)
+                row.pack_start(lv, True, True, 0)
+                row.pack_start(val, False, False, 0)
+                self.box.pack_start(row, False, False, 0)
+                self.bars[key] = (lv, val)
+            self.net = label("", "dotos-dim")
+            self.box.pack_start(self.net, False, False, 0)
+            self.prev_cpu = self.prev_net = None
+
+        @staticmethod
+        def cpu_times():
+            with open("/proc/stat") as fh:
+                v = [int(x) for x in fh.readline().split()[1:]]
+            return sum(v), v[3] + v[4]
+
+        @staticmethod
+        def net_bytes():
+            rx = txb = 0
+            with open("/proc/net/dev") as fh:
+                for line in fh.readlines()[2:]:
+                    name, data = line.split(":", 1)
+                    if name.strip() == "lo":
+                        continue
+                    f = data.split()
+                    rx += int(f[0])
+                    txb += int(f[8])
+            return rx, txb, time.time()
+
+        def update(self):
+            total, idle = self.cpu_times()
+            cpu = 0.0
+            if self.prev_cpu:
+                dt_total = total - self.prev_cpu[0]
+                cpu = 100.0 * (1 - (idle - self.prev_cpu[1]) / dt_total) if dt_total else 0.0
+            self.prev_cpu = (total, idle)
+            mem = {}
+            with open("/proc/meminfo") as fh:
+                for line in fh:
+                    k, v = line.split(":", 1)
+                    mem[k] = int(v.split()[0])
+            ram = 100.0 * (1 - mem.get("MemAvailable", 0) / max(mem.get("MemTotal", 1), 1))
+            st = os.statvfs("/")
+            disk = 100.0 * (1 - st.f_bavail / max(st.f_blocks, 1))
+            for key, val in (("cpu", cpu), ("ram", ram), ("disk", disk)):
+                self.bars[key][0].set_value(max(0, min(100, val)))
+                self.bars[key][1].set_text("%d%%" % val)
+            rx, txb, t = self.net_bytes()
+            if self.prev_net:
+                d = max(t - self.prev_net[2], 0.1)
+                self.net.set_text("↓ %.0f KB/s   ↑ %.0f KB/s" % ((rx - self.prev_net[0]) / d / 1024,
+                                                               (txb - self.prev_net[1]) / d / 1024))
+            self.prev_net = (rx, txb, t)
+
+    class News(Widget):
+        kind, title = "news", tr("News", "Vijesti")
+
+        def build(self):
+            self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            self.box.pack_start(self.list, True, True, 0)
+
+        def update(self):
+            run_bg(lambda: fetch_news(self.app.cfg), self.show)
+
+        def show(self, res):
+            data, err = res
+            for ch in self.list.get_children():
+                self.list.remove(ch)
+            if not data:
+                self.list.pack_start(label(tr("No connection — headlines will appear when you are online.",
+                                              "Nema veze — naslovi će se prikazati kad budete na mreži."),
+                                           "dotos-dim", wrap=True), False, False, 0)
+            else:
+                n = 10 if self.spec.get("size") == "large" else 4
+                for it in data["items"][:n]:
+                    b = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+                    inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                    inner.pack_start(label(it["source"], "dotos-dim dotos-accent"), False, False, 0)
+                    inner.pack_start(label(it["title"], wrap=True), False, False, 0)
+                    b.add(inner)
+                    b.connect("clicked", lambda _b, u=it["link"]: u and open_uri(u))
+                    self.list.pack_start(b, False, False, 0)
+                if err:
+                    self.list.pack_start(label(tr("Some feeds are unreachable.", "Neki izvori nisu dostupni."),
+                                               "dotos-dim"), False, False, 0)
+            self.list.show_all()
+            return False
+
+    class Links(Widget):
+        kind, title = "links", tr("Quick links", "Brze poveznice")
+
+        def build(self):
+            grid = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=2)
+            for ln in self.app.cfg.get("links", []):
+                b = Gtk.Button(label=ln["name"])
+                b.connect("clicked", lambda _b, u=ln["url"]: open_uri(u))
+                grid.add(b)
+            self.box.pack_start(grid, True, True, 0)
+
+    class WorldClock(Widget):
+        kind, title, timer_ms = "worldclock", tr("World clock", "Svjetski sat"), 30000
+
+        def build(self):
+            self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            self.box.pack_start(self.list, True, True, 0)
+
+        def update(self):
+            for ch in self.list.get_children():
+                self.list.remove(ch)
+            for w in world_times(self.app.cfg.get("world_clocks", [])):
+                row = Gtk.Box()
+                row.pack_start(label(w["city"]), True, True, 0)
+                row.pack_start(label("%s %s" % (w["day"], w["time"]), "dotos-accent", xalign=1.0), False, False, 0)
+                self.list.pack_start(row, False, False, 0)
+            self.list.show_all()
+
+    class Timer(Widget):
+        kind, title = "timer", tr("Timer & stopwatch", "Odbrojavanje i štoperica")
+
+        def build(self):
+            self.display = label("00:00", "dotos-big", xalign=0.5)
+            self.box.pack_start(self.display, False, False, 0)
+            row = Gtk.Box(spacing=4)
+            self.minutes = Gtk.SpinButton.new_with_range(1, 180, 1)
+            self.minutes.set_value(5)
+            for text, cb in ((tr("Timer", "Odbroji"), self.start_timer), (tr("Stopwatch", "Štoperica"), self.start_sw),
+                             (tr("Stop", "Stani"), self.stop)):
+                b = Gtk.Button(label=text)
+                b.connect("clicked", cb)
+                row.pack_start(b, True, True, 0)
+            self.box.pack_start(self.minutes, False, False, 0)
+            self.box.pack_start(row, False, False, 0)
+            self.src, self.mode, self.t0, self.limit = None, None, 0, 0
+
+        def tick(self):
+            el = time.time() - self.t0
+            if self.mode == "timer":
+                left = self.limit - el
+                if left <= 0:
+                    self.display.set_text("00:00")
+                    subprocess.Popen(["notify-send", "-i", "alarm-symbolic", tr("Timer finished", "Odbrojavanje završeno")])
+                    self.src = None
+                    return False
+                el = left
+            self.display.set_text("%02d:%02d" % divmod(int(el), 60))
+            return True
+
+        def start_timer(self, *_):
+            self.stop()
+            self.mode, self.t0, self.limit = "timer", time.time(), self.minutes.get_value() * 60
+            self.src = GLib.timeout_add_seconds(1, self.tick)
+
+        def start_sw(self, *_):
+            self.stop()
+            self.mode, self.t0 = "sw", time.time()
+            self.src = GLib.timeout_add_seconds(1, self.tick)
+
+        def stop(self, *_):
+            if self.src:
+                GLib.source_remove(self.src)
+            self.src = None
+
+    class Calculator(Widget):
+        kind, title = "calculator", tr("Calculator", "Kalkulator")
+
+        def build(self):
+            self.entry = Gtk.Entry(placeholder_text="12 * (3 + 4)")
+            self.result = label("", "dotos-big", xalign=1.0)
+            self.entry.connect("activate", self.calc)
+            self.box.pack_start(self.entry, False, False, 0)
+            self.box.pack_start(self.result, False, False, 0)
+
+        def calc(self, *_):
+            try:
+                v = safe_eval(self.entry.get_text())
+                self.result.set_text(("%.10g" % v).replace(".", "," if CROATIAN else "."))
+            except Exception:
+                self.result.set_text(tr("Error", "Greška"))
+
+    class Battery(Widget):
+        kind, title, timer_ms = "battery", tr("Battery", "Baterija"), 60000
+
+        def build(self):
+            self.lv = Gtk.LevelBar(min_value=0, max_value=100)
+            self.text = label("")
+            self.box.pack_start(self.text, False, False, 0)
+            self.box.pack_start(self.lv, False, False, 0)
+
+        def update(self):
+            b = battery_state()
+            if not b["present"]:
+                self.text.set_text(tr("No battery (desktop or virtual machine)", "Nema baterije (stolno računalo ili VM)"))
+                self.lv.set_value(100)
+                return
+            self.lv.set_value(b["percent"])
+            self.text.set_text("%d%% · %s" % (b["percent"], b["status"]))
+
+    class Currency(Widget):
+        kind, title = "currency", tr("Currency converter", "Pretvornik valuta")
+
+        def build(self):
+            self.amount = Gtk.Entry(text="100")
+            self.cur_from, self.cur_to = Gtk.ComboBoxText(), Gtk.ComboBoxText()
+            self.result = label("", "dotos-big", xalign=1.0)
+            row = Gtk.Box(spacing=4)
+            row.pack_start(self.cur_from, True, True, 0)
+            row.pack_start(label("→"), False, False, 0)
+            row.pack_start(self.cur_to, True, True, 0)
+            for w in (self.amount, row, self.result):
+                self.box.pack_start(w, False, False, 0)
+            self.note = label("", "dotos-dim", wrap=True)
+            self.box.pack_end(self.note, False, False, 0)
+            self.amount.connect("changed", self.calc)
+            self.cur_from.connect("changed", self.calc)
+            self.cur_to.connect("changed", self.calc)
+            self.rates = {}
+
+        def update(self):
+            run_bg(fetch_rates, self.show)
+
+        def show(self, res):
+            data, err = res
+            if not data:
+                self.note.set_text(tr("No connection — rates unavailable.", "Nema veze — tečaj nije dostupan."))
+                return False
+            self.rates = data["rates"]
+            cfg = self.app.cfg.get("currency", {})
+            for combo, want in ((self.cur_from, cfg.get("from", "EUR")), (self.cur_to, cfg.get("to", "USD"))):
+                combo.remove_all()
+                for i, c in enumerate(sorted(self.rates)):
+                    combo.append(c, c)
+                    if c == want:
+                        combo.set_active(i)
+            self.note.set_text(tr("Reference rates: European Central Bank", "Referentni tečaj: Europska središnja banka"))
+            self.calc()
+            return False
+
+        def calc(self, *_):
+            f, t = self.cur_from.get_active_id(), self.cur_to.get_active_id()
+            try:
+                a = float(self.amount.get_text().replace(",", "."))
+                self.result.set_text("%.2f %s" % (a / self.rates[f] * self.rates[t], t))
+                self.app.cfg["currency"] = {"from": f, "to": t}
+            except (ValueError, KeyError, TypeError, ZeroDivisionError):
+                self.result.set_text("")
+
+    class Puzzle(Widget):
+        kind, title = "puzzle", tr("Daily puzzle: Lights Out", "Dnevna zagonetka: Ugasi svjetla")
+
+        def build(self):
+            self.board = lights_out_board(daily_puzzle_seed())
+            self.moves = 0
+            self.grid = Gtk.Grid(row_spacing=3, column_spacing=3, halign=Gtk.Align.CENTER)
+            self.btns = []
+            for r in range(5):
+                row = []
+                for c in range(5):
+                    b = Gtk.Button()
+                    b.set_size_request(26, 26)
+                    b.connect("clicked", self.press, r, c)
+                    self.grid.attach(b, c, r, 1, 1)
+                    row.append(b)
+                self.btns.append(row)
+            self.info = label(tr("Turn all lights off.", "Ugasite sva svjetla."), "dotos-dim", xalign=0.5)
+            self.box.pack_start(self.grid, False, False, 0)
+            self.box.pack_start(self.info, False, False, 0)
+            self.paint()
+
+        def paint(self):
+            for r in range(5):
+                for c in range(5):
+                    ctx = self.btns[r][c].get_style_context()
+                    ctx.remove_class("dotos-light-on")
+                    ctx.remove_class("dotos-light-off")
+                    ctx.add_class("dotos-light-on" if self.board[r][c] else "dotos-light-off")
+
+        def press(self, _b, r, c):
+            lights_out_press(self.board, r, c)
+            self.moves += 1
+            self.paint()
+            if not any(any(row) for row in self.board):
+                self.info.set_text(tr("Solved in %d moves!", "Riješeno u %d poteza!") % self.moves)
+
+    KINDS = {cls.kind: cls for cls in (Weather, Clock, Todo, Note, Photos, Media, Sysmon, News, Links,
+                                         WorldClock, Timer, Calculator, Battery, Currency, Puzzle)}
+
+    # ------------------------------------------------------------ card frame
+    class Card(Gtk.Box):
+        def __init__(self, app, index, spec, pinned=False):
+            super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            self.get_style_context().add_class("dotos-card")
+            self.app, self.index, self.spec = app, index, spec
+            self.body = KINDS[spec["type"]](app, spec)
+            head = Gtk.Box(spacing=4)
+            self.head_ev = Gtk.EventBox()
+            self.head_ev.add(label(self.body.title, "dotos-card-title", ellipsize=True))
+            head.pack_start(self.head_ev, True, True, 0)
+            mb = Gtk.MenuButton(relief=Gtk.ReliefStyle.NONE)
+            mb.set_image(Gtk.Image.new_from_icon_name("view-more-symbolic", Gtk.IconSize.MENU))
+            mb.set_popup(self.menu(pinned))
+            head.pack_end(mb, False, False, 0)
+            self.pack_start(head, False, False, 0)
+            self.pack_start(self.body.box, True, True, 0)
+            h = {"small": 170, "medium": 190, "large": 400}.get(spec.get("size", "small"), 170)
+            self.set_size_request(-1, h)
+
+        def menu(self, pinned):
+            m = Gtk.Menu()
+            m.connect("show", lambda *_: self.app.menu_state(True))
+            m.connect("hide", lambda *_: self.app.menu_state(False))
+
+            def item(text, cb, *args):
+                mi = Gtk.MenuItem(label=text)
+                mi.connect("activate", lambda *_: cb(*args))
+                m.append(mi)
+            if pinned:
+                item(tr("Remove from desktop", "Ukloni s radne površine"), self.app.unpin, self.index)
+            else:
+                for size, text in (("small", tr("Small", "Malo")), ("medium", tr("Medium", "Srednje")),
+                                   ("large", tr("Large", "Veliko"))):
+                    item(("• " if self.spec.get("size") == size else "   ") + text, self.app.resize, self.index, size)
+                m.append(Gtk.SeparatorMenuItem())
+                item(tr("Move up", "Pomakni gore"), self.app.move, self.index, -1)
+                item(tr("Move down", "Pomakni dolje"), self.app.move, self.index, 1)
+                item(tr("Pin to desktop", "Prikvači na radnu površinu"), self.app.pin, self.index)
+                m.append(Gtk.SeparatorMenuItem())
+                item(tr("Remove widget", "Ukloni widget"), self.app.remove, self.index)
+            m.show_all()
+            return m
+
+    # ------------------------------------------------------------ application
+    class BoardApp(Gtk.Application):
+        def __init__(self):
+            super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+            self.cfg = load_config()
+            self.win = None
+            self.cards = []
+            self.timers = []
+            self.menu_open = False
+            self.dialog_open = False
+            self.desk_windows = []
+
+        # ---- lifecycle
+        def do_startup(self):
+            Gtk.Application.do_startup(self)
+            prov = Gtk.CssProvider()
+            prov.load_from_data(CSS)
+            Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov,
+                                                     Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            self.hold()
+
+        def do_command_line(self, cmdline):
+            args = cmdline.get_arguments()[1:]
+            self.cfg = load_config()
+            if "--settings" in args:
+                self.settings_dialog()
+            elif "--desktop" in args:
+                self.restore_desktop()
+            elif not self.cfg.get("enabled", True):
+                pass  # board switched off in settings
+            elif "--toggle" in args and self.win and self.win.get_visible():
+                self.hide_board()
+            else:
+                self.show_board()
+            return 0
+
+        # ---- board window
+        def ensure_window(self):
+            if self.win:
+                return
+            w = Gtk.Window(type=Gtk.WindowType.TOPLEVEL, title=tr("Widgets", "Widgeti"))
+            w.set_decorated(False)
+            w.set_skip_taskbar_hint(True)
+            w.set_skip_pager_hint(True)
+            w.set_keep_above(True)
+            w.set_type_hint(Gdk.WindowTypeHint.UTILITY)
+            w.get_style_context().add_class("dotos-board")
+            w.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and self.hide_board())
+            w.connect("focus-out-event", self.on_focus_out)
+            w.connect("delete-event", lambda *_: self.hide_board() or True)
+            outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=14)
+            head = Gtk.Box(spacing=6)
+            head.pack_start(label(time.strftime("%A, %d. %B"), "dotos-header"), True, True, 0)
+            add = Gtk.MenuButton(label="+", tooltip_text=tr("Add widgets", "Dodaj widgete"))
+            add.set_popup(self.gallery_menu())
+            head.pack_end(Gtk.Button.new_from_icon_name("window-close-symbolic", Gtk.IconSize.BUTTON), False, False, 0)
+            head.get_children()[-1].connect("clicked", lambda *_: self.hide_board())
+            st = Gtk.Button.new_from_icon_name("preferences-system-symbolic", Gtk.IconSize.BUTTON)
+            st.set_tooltip_text(tr("Widgets settings", "Postavke widgeta"))
+            st.connect("clicked", lambda *_: self.settings_dialog())
+            head.pack_end(st, False, False, 0)
+            head.pack_end(add, False, False, 0)
+            outer.pack_start(head, False, False, 0)
+            sw = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+            self.grid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
+            sw.add(self.grid)
+            outer.pack_start(sw, True, True, 0)
+            w.add(outer)
+            self.win = w
+            self.add_window(w)
+            self.rebuild()
+
+        def place(self):
+            disp = Gdk.Display.get_default()
+            mon = disp.get_primary_monitor() or disp.get_monitor(0)
+            wa = mon.get_workarea()
+            self.win.set_default_size(440, wa.height)
+            self.win.resize(440, wa.height)
+            self.win.move(wa.x, wa.y)
+
+        def show_board(self):
+            self.ensure_window()
+            self.place()
+            self.win.show_all()
+            self.win.present_with_time(Gtk.get_current_event_time() or Gdk.CURRENT_TIME)
+            self.start_updates()
+
+        def hide_board(self):
+            if self.win:
+                self.win.hide()
+            self.stop_updates()
+            save_config(self.cfg)
+            return True
+
+        def on_focus_out(self, *_):
+            def check():
+                if self.win and self.win.get_visible() and not self.win.is_active() \
+                        and not self.menu_open and not self.dialog_open:
+                    self.hide_board()
+                return False
+            GLib.timeout_add(250, check)
+            return False
+
+        def menu_state(self, is_open):
+            self.menu_open = is_open
+            if not is_open and self.win:
+                GLib.timeout_add(100, lambda: self.win.present() or False)
+
+        # ---- updates only while visible (no background work)
+        def start_updates(self):
+            self.stop_updates()
+            for c in self.cards:
+                c.body.update()
+                if c.body.timer_ms:
+                    self.timers.append(GLib.timeout_add(c.body.timer_ms,
+                                                        lambda w=c.body: (w.update(), True)[1]))
+
+        def stop_updates(self):
+            for t in self.timers:
+                GLib.source_remove(t)
+            self.timers = []
+
+        # ---- layout: 2-column grid; small=1x1, medium=2x1, large=2x2
+        def rebuild(self):
+            if not self.win:
+                return
+            self.stop_updates()
+            for ch in self.grid.get_children():
+                self.grid.remove(ch)
+            self.cards = []
+            row, col = 0, 0
+            for i, spec in enumerate(self.cfg.get("widgets", [])):
+                if spec.get("type") not in KINDS:
+                    continue
+                size = spec.get("size", "small")
+                span_w, span_h = (1, 1) if size == "small" else (2, 1) if size == "medium" else (2, 2)
+                if span_w == 2 and col == 1:
+                    row, col = row + 1, 0
+                card = Card(self, i, spec)
+                self.grid.attach(card, col, row, span_w, span_h)
+                self.cards.append(card)
+                col += span_w
+                if col >= 2:
+                    row, col = row + span_h, 0
+            self.grid.show_all()
+            if self.win.get_visible():
+                self.start_updates()
+
+        def changed(self):
+            save_config(self.cfg)
+            self.rebuild()
+
+        def resize(self, i, size):
+            self.cfg["widgets"][i]["size"] = size
+            self.changed()
+
+        def move(self, i, d):
+            w = self.cfg["widgets"]
+            j = i + d
+            if 0 <= j < len(w):
+                w[i], w[j] = w[j], w[i]
+                self.changed()
+
+        def remove(self, i):
+            del self.cfg["widgets"][i]
+            self.changed()
+
+        def gallery_menu(self):
+            m = Gtk.Menu()
+            m.connect("show", lambda *_: self.menu_state(True))
+            m.connect("hide", lambda *_: self.menu_state(False))
+            for kind, en, hr, size in GALLERY:
+                mi = Gtk.MenuItem(label=tr(en, hr))
+                mi.connect("activate", lambda _m, k=kind, s=size: self.add_widget(k, s))
+                m.append(mi)
+            m.show_all()
+            return m
+
+        def add_widget(self, kind, size):
+            self.cfg["widgets"].insert(0, {"type": kind, "size": size})
+            self.changed()
+
+        # ---- desktop widgets
+        def desk_path(self):
+            return os.path.join(CONF_DIR, "desktop.json")
+
+        def pin(self, i):
+            items = load_json(self.desk_path(), [])
+            items.append({"type": self.cfg["widgets"][i]["type"], "size": "small", "x": 80, "y": 80 + 40 * len(items)})
+            save_json(self.desk_path(), items)
+            self.restore_desktop()
+
+        def unpin(self, i):
+            items = load_json(self.desk_path(), [])
+            if 0 <= i < len(items):
+                del items[i]
+            save_json(self.desk_path(), items)
+            self.restore_desktop()
+
+        def restore_desktop(self):
+            for w in self.desk_windows:
+                w.destroy()
+            self.desk_windows = []
+            for i, spec in enumerate(load_json(self.desk_path(), [])):
+                if spec.get("type") not in KINDS:
+                    continue
+                w = Gtk.Window(title=tr("Desktop widget", "Widget na radnoj površini"))
+                w.set_decorated(False)
+                w.set_skip_taskbar_hint(True)
+                w.set_skip_pager_hint(True)
+                w.set_keep_below(True)
+                w.stick()
+                w.set_default_size(260, 180)
+                w.get_style_context().add_class("dotos-board")
+                card = Card(self, i, spec, pinned=True)
+                card.head_ev.connect("button-press-event",
+                                     lambda _e, ev, win=w: win.begin_move_drag(ev.button, int(ev.x_root),
+                                                                               int(ev.y_root), ev.time))
+                w.connect("configure-event", self.desk_moved, i)
+                w.add(card)
+                w.move(spec.get("x", 80), spec.get("y", 80))
+                w.show_all()
+                self.add_window(w)
+                self.desk_windows.append(w)
+                card.body.update()
+                if card.body.timer_ms:
+                    GLib.timeout_add(max(card.body.timer_ms, 10000), lambda wd=card.body: (wd.update(), True)[1])
+
+        def desk_moved(self, win, _ev, i):
+            x, y = win.get_position()
+            items = load_json(self.desk_path(), [])
+            if 0 <= i < len(items) and (items[i].get("x"), items[i].get("y")) != (x, y):
+                items[i]["x"], items[i]["y"] = x, y
+                save_json(self.desk_path(), items)
+            return False
+
+        # ---- dialogs
+        def location_dialog(self):
+            was_open = self.dialog_open
+            self.dialog_open = True
+            d = Gtk.Dialog(title=tr("Weather location", "Lokacija za vrijeme"), transient_for=self.win, modal=True)
+            d.add_button(tr("Cancel", "Odustani"), Gtk.ResponseType.CANCEL)
+            box = d.get_content_area()
+            box.set_spacing(6)
+            box.set_border_width(10)
+            entry = Gtk.SearchEntry(placeholder_text=tr("City, e.g. Split", "Grad, npr. Split"))
+            results = Gtk.ListBox()
+            status = label("", "dotos-dim")
+            box.pack_start(entry, False, False, 0)
+            box.pack_start(status, False, False, 0)
+            box.pack_start(results, True, True, 0)
+            found = []
+
+            def show(res):
+                for ch in results.get_children():
+                    results.remove(ch)
+                found[:] = res if isinstance(res, list) else []
+                if not found:
+                    status.set_text(tr("No results or no connection.", "Nema rezultata ili nema veze."))
+                for f in found:
+                    results.add(label(f["name"]))
+                results.show_all()
+                return False
+
+            def search(*_):
+                q = entry.get_text().strip()
+                if q:
+                    status.set_text(tr("Searching…", "Tražim…"))
+                    run_bg(lambda: geocode(q), show)
+
+            def chosen(_lb, row):
+                self.cfg["location"] = found[row.get_index()]
+                save_config(self.cfg)
+                d.response(Gtk.ResponseType.OK)
+            entry.connect("activate", search)
+            results.connect("row-activated", chosen)
+            d.set_default_size(360, 320)
+            d.show_all()
+            d.run()
+            d.destroy()
+            self.dialog_open = was_open
+            self.rebuild()
+
+        def settings_dialog(self):
+            self.dialog_open = True
+            cfg = self.cfg
+            d = Gtk.Dialog(title=tr("Widgets settings", "Postavke widgeta"), transient_for=self.win, modal=True)
+            d.add_buttons(tr("Cancel", "Odustani"), Gtk.ResponseType.CANCEL, tr("Save", "Spremi"), Gtk.ResponseType.OK)
+            box = d.get_content_area()
+            box.set_spacing(8)
+            box.set_border_width(12)
+            en = Gtk.CheckButton(label=tr("Enable the widgets board", "Uključi ploču s widgetima"))
+            en.set_active(cfg.get("enabled", True))
+            edge = Gtk.CheckButton(label=tr("Open with the left screen edge", "Otvori lijevim rubom zaslona"))
+            edge.set_active(cfg.get("edge", True))
+            loc = Gtk.Button(label=tr("Weather location: ", "Lokacija: ") + cfg["location"]["name"])
+            loc.connect("clicked", lambda *_: (d.hide(), self.location_dialog(), d.show()))
+
+            def text_area(title, lines):
+                box.pack_start(label(title, "dotos-card-title"), False, False, 0)
+                tv = Gtk.TextView()
+                tv.get_buffer().set_text("\n".join(lines))
+                sw = Gtk.ScrolledWindow()
+                sw.set_size_request(-1, 90)
+                sw.add(tv)
+                box.pack_start(sw, False, False, 0)
+                return tv
+            for w in (en, edge, loc):
+                box.pack_start(w, False, False, 0)
+            feeds = text_area(tr("News feeds (Name | URL, one per line)", "Izvori vijesti (Naziv | URL, jedan po retku)"),
+                              ["%s | %s" % (f["name"], f["url"]) for f in cfg.get("feeds", [])])
+            links = text_area(tr("Quick links (Name | URL)", "Brze poveznice (Naziv | URL)"),
+                              ["%s | %s" % (f["name"], f["url"]) for f in cfg.get("links", [])])
+            zones = text_area(tr("World clock time zones (one per line)", "Vremenske zone (jedna po retku)"),
+                              cfg.get("world_clocks", []))
+            box.pack_start(label(tr("Photo folder", "Mapa s fotografijama"), "dotos-card-title"), False, False, 0)
+            folder = Gtk.FileChooserButton(action=Gtk.FileChooserAction.SELECT_FOLDER)
+            folder.set_filename(os.path.expanduser(cfg.get("photo_folder", "~/Pictures")))
+            box.pack_start(folder, False, False, 0)
+            d.set_default_size(460, 600)
+            d.show_all()
+
+            def lines(tv):
+                b = tv.get_buffer()
+                return [x.strip() for x in b.get_text(*b.get_bounds(), False).splitlines() if x.strip()]
+
+            def pairs(tv):
+                out = []
+                for ln in lines(tv):
+                    if "|" in ln:
+                        n, u = ln.split("|", 1)
+                        out.append({"name": n.strip(), "url": u.strip()})
+                return out
+            if d.run() == Gtk.ResponseType.OK:
+                cfg["enabled"], cfg["edge"] = en.get_active(), edge.get_active()
+                cfg["feeds"], cfg["links"], cfg["world_clocks"] = pairs(feeds), pairs(links), lines(zones)
+                if folder.get_filename():
+                    cfg["photo_folder"] = folder.get_filename()
+                save_config(cfg)
+                try:
+                    os.remove(os.path.join(CACHE_DIR, "news.json"))
+                except OSError:
+                    pass
+            d.destroy()
+            self.dialog_open = False
+            if not cfg.get("enabled", True):
+                self.hide_board()
+            self.rebuild()
+
+    return BoardApp().run(argv)
+
+
+def main(argv):
+    if len(argv) > 1 and not argv[1].startswith("-"):
+        return cli(argv)
+    return run_gui(argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

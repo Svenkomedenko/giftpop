@@ -1,0 +1,36 @@
+#!/bin/sh
+# dotos Lite: lean services for UTM SE (CPU emulation without JIT).
+set -eu
+echo "I: dotos Lite tuning"
+
+if [ -x /usr/sbin/lightdm ]; then
+	echo /usr/sbin/lightdm > /etc/X11/default-display-manager
+	systemctl enable lightdm.service || true
+fi
+
+# Timers and daemons that cost CPU but are not needed on a desktop VM.
+for unit in apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_all.timer; do
+	systemctl mask "$unit" 2>/dev/null || true
+done
+for unit in ModemManager.service cups-browsed.service avahi-daemon.service avahi-daemon.socket \
+            packagekit-offline-update.service; do
+	systemctl disable "$unit" 2>/dev/null || true
+done
+
+# Emulated CPUs are slow: give services more time before they are
+# considered failed, and keep the journal in RAM-friendly limits.
+mkdir -p /etc/systemd/system.conf.d /etc/systemd/journald.conf.d
+cat > /etc/systemd/system.conf.d/dotos-lite.conf <<'CONF'
+[Manager]
+DefaultTimeoutStartSec=300s
+DefaultTimeoutStopSec=30s
+CONF
+cat > /etc/systemd/journald.conf.d/dotos-lite.conf <<'CONF'
+[Journal]
+SystemMaxUse=50M
+CONF
+
+systemctl enable zramswap.service 2>/dev/null || true
+
+# Widgets board: system-wide defaults (users may turn it off)
+mkdir -p /etc/xdg/dotos-widgets

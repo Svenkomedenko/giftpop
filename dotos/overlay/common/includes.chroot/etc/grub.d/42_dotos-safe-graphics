@@ -1,0 +1,37 @@
+#!/bin/sh
+# dotos: add a "safe graphics" (nomodeset) entry for the newest kernel.
+set -e
+# shellcheck disable=SC2034  # used by grub-mkconfig_lib
+prefix="/usr"
+# shellcheck disable=SC2034
+exec_prefix="/usr"
+datarootdir="/usr/share"
+# shellcheck source=/dev/null
+. "${datarootdir}/grub/grub-mkconfig_lib"
+
+name="@DOTOS_NAME@"
+linux=""
+for k in /boot/vmlinuz-*; do
+  [ -e "$k" ] || continue
+  if [ -z "$linux" ] || version_test_gt "$k" "$linux"; then linux="$k"; fi
+done
+[ -n "$linux" ] || exit 0
+version="${linux#/boot/vmlinuz-}"
+initrd="/boot/initrd.img-${version}"
+rel_linux="$(make_system_path_relative_to_its_root "$linux")"
+rel_initrd="$(make_system_path_relative_to_its_root "$initrd")"
+if [ -n "${GRUB_DEVICE_UUID:-}" ]; then root_arg="root=UUID=${GRUB_DEVICE_UUID}"; else root_arg="root=${GRUB_DEVICE}"; fi
+
+echo "Found ${name} safe graphics entry: ${version}" >&2
+cat <<GRUBEOF
+menuentry '${name} (safe graphics)' --class dotos --class gnu-linux --class os {
+	load_video
+	insmod gzio
+GRUBEOF
+prepare_grub_to_access_device "${GRUB_DEVICE_BOOT}" | sed -e 's/^/\t/'
+cat <<GRUBEOF
+	echo 'Loading ${name} (safe graphics) ...'
+	linux ${rel_linux} ${root_arg} ro ${GRUB_CMDLINE_LINUX:-} nomodeset
+GRUBEOF
+if [ -e "$initrd" ]; then printf '\tinitrd %s\n' "${rel_initrd}"; fi
+echo "}"

@@ -1,0 +1,4 @@
+[General]
+LogoPath=/usr/share/dotos/branding/dotos-logo-256.png
+Website=@DOTOS_URL@
+Variant=@DOTOS_VARIANT@ edition

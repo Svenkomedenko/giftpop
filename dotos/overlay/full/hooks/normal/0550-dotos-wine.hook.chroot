@@ -1,0 +1,13 @@
+#!/bin/sh
+# dotos (full): 32-bit Wine support via multiarch (wine32:i386), so
+# most Windows .exe files run with "Run Windows app (.exe)".
+set -eu
+echo "I: dotos wine32 (i386 multiarch)"
+export DEBIAN_FRONTEND=noninteractive
+dpkg --add-architecture i386
+if apt-get update && apt-get install -y --no-install-recommends wine32:i386; then
+	echo "I: wine32:i386 installed"
+else
+	echo "W: wine32:i386 could not be installed; 64-bit Windows apps still work" >&2
+fi
+apt-get clean

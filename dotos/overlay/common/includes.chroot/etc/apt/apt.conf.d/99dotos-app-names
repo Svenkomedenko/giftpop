@@ -1,0 +1,2 @@
+// dotos: keep the familiar Start-menu names after package upgrades
+DPkg::Post-Invoke { "if [ -x /usr/local/sbin/dotos-app-names ]; then /usr/local/sbin/dotos-app-names --quiet || true; fi"; };

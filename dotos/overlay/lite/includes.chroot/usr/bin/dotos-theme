@@ -1,0 +1,56 @@
+#!/bin/sh
+# dotos-theme — light/dark switch for dotos Lite (XFCE).
+#   dotos-theme light|dark|toggle|apply|firstrun
+set -eu
+conf_dir="${XDG_CONFIG_HOME:-$HOME/.config}/dotos"
+mkdir -p "$conf_dir"
+mode_file="$conf_dir/theme-mode"
+bg_dir=/usr/share/backgrounds/dotos
+
+current() { if [ -f "$mode_file" ]; then cat "$mode_file"; else echo light; fi; }
+
+set_wallpaper() {
+	img="$1"
+	props="$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$' || true)"
+	if command -v xrandr >/dev/null 2>&1; then
+		for out in $(xrandr --query 2>/dev/null | awk '/ connected/ {print $1}'); do
+			props="$props
+/backdrop/screen0/monitor${out}/workspace0/last-image"
+		done
+	fi
+	printf '%s\n' "$props" | sort -u | while read -r p; do
+		[ -n "$p" ] || continue
+		xfconf-query -c xfce4-desktop -p "$p" -n -t string -s "$img" 2>/dev/null || \
+			xfconf-query -c xfce4-desktop -p "$p" -s "$img" || true
+		style="${p%/last-image}/image-style"
+		xfconf-query -c xfce4-desktop -p "$style" -n -t int -s 5 2>/dev/null || true
+	done
+}
+
+apply() {
+	mode="$1"
+	if [ "$mode" = dark ]; then
+		gtk=Breeze-Dark; icons=Papirus-Dark; wm=dotos-dark
+	else
+		mode=light; gtk=Breeze; icons=Papirus; wm=dotos
+	fi
+	xfconf-query -c xsettings -p /Net/ThemeName -s "$gtk"
+	xfconf-query -c xsettings -p /Net/IconThemeName -s "$icons"
+	xfconf-query -c xfwm4 -p /general/theme -s "$wm"
+	xfconf-query -c xfce4-panel -p /panels/dark-mode -n -t bool -s "$([ "$mode" = dark ] && echo true || echo false)" 2>/dev/null || true
+	set_wallpaper "$bg_dir/dotos-bloom-$mode.png"
+	echo "$mode" > "$mode_file"
+}
+
+case "${1:-toggle}" in
+	light|dark) apply "$1" ;;
+	toggle) if [ "$(current)" = dark ]; then apply light; else apply dark; fi ;;
+	apply) apply "$(current)" ;;
+	firstrun)
+		[ -e "$conf_dir/firstrun-done" ] && exit 0
+		sleep 5
+		apply "$(current)"
+		touch "$conf_dir/firstrun-done"
+		;;
+	*) echo "usage: dotos-theme light|dark|toggle|apply" >&2; exit 2 ;;
+esac

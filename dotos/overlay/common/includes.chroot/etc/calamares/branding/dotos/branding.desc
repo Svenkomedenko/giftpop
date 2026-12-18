@@ -1,0 +1,43 @@
+---
+# Calamares branding for @DOTOS_EDITION_NAME@
+componentName:  dotos
+
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:    true
+windowExpanding:    normal
+windowSize: 960px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "@DOTOS_EDITION_NAME@"
+    shortProductName:    "@DOTOS_NAME@"
+    version:             "@DOTOS_VERSION@"
+    shortVersion:        "@DOTOS_VERSION@"
+    versionedName:       "@DOTOS_EDITION_NAME@ @DOTOS_VERSION@"
+    shortVersionedName:  "@DOTOS_NAME@ @DOTOS_VERSION@"
+    bootloaderEntryName: "@DOTOS_NAME@"
+    productUrl:          "@DOTOS_URL@"
+    supportUrl:          "@DOTOS_URL@"
+    knownIssuesUrl:      "@DOTOS_URL@/issues"
+    releaseNotesUrl:     "@DOTOS_URL@/releases"
+    donateUrl:           ""
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshowAPI: 2
+slideshow:               "show.qml"
+
+style:
+    SidebarBackground:        "#101624"
+    SidebarText:              "#E8EAEE"
+    SidebarTextCurrent:       "#FFFFFF"
+    SidebarBackgroundCurrent: "#1E66F5"
+    sidebarBackground:        "#101624"
+    sidebarText:              "#E8EAEE"
+    sidebarTextSelect:        "#FFFFFF"
+    sidebarTextHighlight:     "#1E66F5"

@@ -1,0 +1,8 @@
+#!/bin/sh
+# dotos: start the Calamares installer with root rights.
+# calamares-settings-debian (Debian 13) ships "calamares-install-debian",
+# which handles Wayland/X11 and polkit correctly; fall back to pkexec.
+if command -v calamares-install-debian >/dev/null 2>&1; then
+  exec calamares-install-debian "$@"
+fi
+exec pkexec calamares "$@"

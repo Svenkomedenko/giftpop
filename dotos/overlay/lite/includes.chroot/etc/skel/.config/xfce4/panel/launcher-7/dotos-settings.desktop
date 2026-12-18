@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Settings
+Name[hr]=Postavke
+Comment=Xfce Settings Manager
+Exec=xfce4-settings-manager
+Icon=org.xfce.settings.manager
+Terminal=false
+StartupNotify=true

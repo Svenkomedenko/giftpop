@@ -1,0 +1,6 @@
+#!/bin/sh
+# dotos: select the Plymouth theme and rebuild the initramfs (runs last).
+set -eu
+echo "I: dotos boot splash: @DOTOS_PLYMOUTH_THEME@"
+plymouth-set-default-theme @DOTOS_PLYMOUTH_THEME@
+update-initramfs -u -k all

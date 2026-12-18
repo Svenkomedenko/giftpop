@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-shortcut;
+Actions=dotosRunExe;
+X-KDE-Priority=TopLevel
+
+[Desktop Action dotosRunExe]
+Name=Run Windows app (.exe)
+Name[hr]=Pokreni Windows aplikaciju (.exe)
+Icon=wine
+Exec=wine start /unix %f

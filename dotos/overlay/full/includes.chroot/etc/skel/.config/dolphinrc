@@ -1,0 +1,10 @@
+[General]
+ShowFullPath=false
+RememberOpenedTabs=false
+ShowStatusBar=true
+
+[MainWindow]
+MenuBar=Disabled
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false

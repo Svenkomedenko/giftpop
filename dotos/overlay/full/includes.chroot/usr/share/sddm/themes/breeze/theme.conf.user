@@ -1,0 +1,5 @@
+[General]
+type=image
+background=/usr/share/backgrounds/dotos/dotos-login.png
+showlogo=shown
+logo=/usr/share/dotos/branding/dotos-wordmark-light.svg

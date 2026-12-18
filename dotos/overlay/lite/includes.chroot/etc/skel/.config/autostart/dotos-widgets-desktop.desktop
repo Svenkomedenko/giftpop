@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=dotos widgets on the desktop
+Exec=sh -c 'sleep 30; [ -s "$HOME/.config/dotos-widgets/desktop.json" ] && exec /usr/bin/dotos-widgets --desktop'
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

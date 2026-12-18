@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=@DOTOS_NAME@ (static)
+Description=@DOTOS_NAME@ boot splash without animation (Lite edition, slow emulators)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dotos-static
+ScriptFile=/usr/share/plymouth/themes/dotos-static/dotos-static.script

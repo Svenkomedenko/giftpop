@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="boardEnabled" type="Bool"><default>true</default></entry>
+    <entry name="locationName" type="String"><default>Zagreb, Croatia</default></entry>
+    <entry name="latitude" type="Double"><default>45.815</default></entry>
+    <entry name="longitude" type="Double"><default>15.9819</default></entry>
+    <entry name="locationConfirmed" type="Bool"><default>false</default></entry>
+    <entry name="fahrenheit" type="Bool"><default>false</default></entry>
+    <entry name="feeds" type="String">
+      <default>Index.hr | https://www.index.hr/rss
+BBC News - World | https://feeds.bbci.co.uk/news/world/rss.xml
+Wikinews | https://en.wikinews.org/w/index.php?title=Special:NewsFeed&amp;feed=rss</default>
+    </entry>
+    <entry name="links" type="String">
+      <default>Wikipedia | https://hr.wikipedia.org
+OpenStreetMap | https://www.openstreetmap.org
+Debian | https://www.debian.org
+Flathub | https://flathub.org</default>
+    </entry>
+    <entry name="worldClocks" type="String"><default>Europe/London America/New_York Asia/Tokyo</default></entry>
+    <entry name="photoFolder" type="String"><default></default></entry>
+    <entry name="widgetsJson" type="String">
+      <default>[{"type":"weather","size":"medium"},{"type":"clock","size":"small"},{"type":"todo","size":"small"},{"type":"note","size":"small"},{"type":"photos","size":"small"},{"type":"media","size":"medium"},{"type":"sysmon","size":"small"},{"type":"links","size":"small"},{"type":"news","size":"large"}]</default>
+    </entry>
+    <entry name="todoJson" type="String"><default>[]</default></entry>
+    <entry name="noteText" type="String"><default></default></entry>
+    <entry name="weatherCache" type="String"><default></default></entry>
+    <entry name="newsCache" type="String"><default></default></entry>
+    <entry name="ratesCache" type="String"><default></default></entry>
+    <entry name="currencyFrom" type="String"><default>EUR</default></entry>
+    <entry name="currencyTo" type="String"><default>USD</default></entry>
+  </group>
+</kcfg>

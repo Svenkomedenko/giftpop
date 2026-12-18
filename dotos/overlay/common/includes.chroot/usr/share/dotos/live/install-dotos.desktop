@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install @DOTOS_NAME@
+Name[hr]=Instaliraj @DOTOS_NAME@
+Comment=Install @DOTOS_EDITION_NAME@ on this computer (Calamares)
+Comment[hr]=Instaliraj @DOTOS_EDITION_NAME@ na ovo računalo (Calamares)
+Exec=/usr/local/bin/dotos-install
+Icon=dotos-installer
+Terminal=false
+Categories=System;

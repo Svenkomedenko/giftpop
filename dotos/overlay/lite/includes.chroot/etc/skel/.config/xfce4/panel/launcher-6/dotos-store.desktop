@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=App Store
+Name[hr]=Trgovina aplikacija
+Comment=GNOME Software — Debian + Flathub apps
+Exec=gnome-software
+Icon=org.gnome.Software
+Terminal=false
+StartupNotify=true

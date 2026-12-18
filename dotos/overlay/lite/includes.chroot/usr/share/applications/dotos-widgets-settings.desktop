@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Widgets settings
+Name[hr]=Postavke widgeta
+Comment=Weather location, news feeds, quick links, turn the widgets board on or off
+Comment[hr]=Lokacija, izvori vijesti, poveznice, uključivanje i isključivanje ploče
+Exec=/usr/bin/dotos-widgets --settings
+Icon=preferences-desktop
+Terminal=false
+Categories=Settings;DesktopSettings;
