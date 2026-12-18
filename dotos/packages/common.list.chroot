@@ -31,13 +31,30 @@ ntfs-3g
 exfatprogs
 
 ## --- Firmware and microcode (non-free-firmware) -----------------------
+# Listed explicitly: live-build's --firmware-chroot would also pull in
+# firmware-b43*-installer, whose postinst downloads blobs from the
+# internet during the build and fails without that access.
 firmware-linux-free
 firmware-misc-nonfree
+# graphics
+firmware-amd-graphics
+firmware-intel-graphics
+firmware-nvidia-graphics
+# sound
+firmware-intel-sound
+firmware-sof-signed
+firmware-cirrus
+# Wi-Fi / Bluetooth / Ethernet
 firmware-realtek
 firmware-iwlwifi
+firmware-intel-misc
 firmware-atheros
-firmware-amd-graphics
-firmware-sof-signed
+firmware-ath9k-htc
+firmware-brcm80211
+firmware-mediatek
+firmware-libertas
+firmware-bnx2
+firmware-bnx2x
 intel-microcode
 amd64-microcode
 

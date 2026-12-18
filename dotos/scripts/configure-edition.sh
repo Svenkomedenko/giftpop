@@ -45,8 +45,8 @@ lb config \
   --uefi-secure-boot auto \
   --debian-installer none \
   --linux-flavours amd64 \
-  --firmware-binary true \
-  --firmware-chroot true \
+  --firmware-binary false \
+  --firmware-chroot false \
   --apt-recommends true \
   --memtest none \
   --checksums sha256 \
