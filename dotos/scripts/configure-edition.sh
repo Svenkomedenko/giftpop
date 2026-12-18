@@ -89,6 +89,11 @@ for s in 48 128 256; do
   cp "${P}/icons/${s}/"*.png "${C}/usr/share/icons/hicolor/${s}x${s}/apps/"
 done
 cp "${ASSETS}"/svg/dotos-mark.svg "${ASSETS}"/svg/dotos-wordmark-*.svg "${P}/branding/dotos-logo-256.png" "${C}/usr/share/dotos/branding/"
+# default account picture (Start menu header, login screen) instead of the
+# distributor logo the icon theme falls back to
+install -d "${C}/etc/skel"
+cp "${P}/branding/dotos-logo-256.png" "${C}/etc/skel/.face"
+ln -sf .face "${C}/etc/skel/.face.icon"
 cp "${P}/wallpapers/dotos-login-1920x1080.png" "${C}/usr/share/backgrounds/dotos/dotos-login.png"
 for f in "${P}"/wallpapers/dotos-*-1920x1080.png; do
   b="$(basename "${f}" -1920x1080.png)"
