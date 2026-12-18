@@ -149,8 +149,9 @@ copy /b dotos-1.0-full-amd64.iso.part000 + dotos-1.0-full-amd64.iso.part001 doto
 certutil -hashfile dotos-1.0-full-amd64.iso SHA256
 ```
 
-**iPad (UTM SE):** join the parts on a computer first, or build only the Lite
-edition, which is normally smaller than 2 GiB and is not split.
+**iPad (UTM SE):** join the parts on a computer first, then copy the single
+ISO to the iPad. Both editions are larger than 2 GiB (Lite 1.0 is about
+2.5 GB), so both are split on GitHub Releases.
 
 ---
 
