@@ -8,7 +8,7 @@ foreach ($first in $firstParts) {
     Write-Host "==> Joining $iso"
     $out = [System.IO.File]::Create((Join-Path (Get-Location) $iso))
     try {
-        Get-ChildItem -Filter "$iso.part*" | Sort-Object Name | ForEach-Object {
+        Get-ChildItem -Filter "$iso.part*" | Where-Object { $_.Name -match '\.part\d{3}$' } | Sort-Object Name | ForEach-Object {
             $in = [System.IO.File]::OpenRead($_.FullName)
             try { $in.CopyTo($out) } finally { $in.Close() }
         }

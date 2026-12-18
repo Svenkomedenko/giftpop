@@ -8,7 +8,7 @@ for first in *.iso.part000; do
   found=1
   iso="${first%.part000}"
   echo "==> Joining ${iso}"
-  cat "${iso}".part* > "${iso}"
+  cat "${iso}".part[0-9][0-9][0-9] > "${iso}"   # not .parts.sha256
   if [ -f "${iso}.sha256" ]; then
     if command -v sha256sum >/dev/null 2>&1; then sha256sum -c "${iso}.sha256"; else shasum -a 256 -c "${iso}.sha256"; fi
   fi

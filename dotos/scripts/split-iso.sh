@@ -23,7 +23,7 @@ for iso in "${isos[@]}"; do
   if [ "${size}" -gt "${limit}" ]; then
     step "Splitting ${name} ($(( size / 1048576 )) MiB) into ${DOTOS_SPLIT_SIZE} parts"
     split -b "${DOTOS_SPLIT_SIZE}" -d -a 3 "${iso}" "${REL}/${name}.part"
-    ( cd "${REL}" && sha256sum "${name}".part* > "${name}.parts.sha256" )
+    ( cd "${REL}" && sha256sum "${name}".part[0-9][0-9][0-9] > "${name}.parts.sha256" )
   else
     step "Copying ${name} (fits in one release asset)"
     cp "${iso}" "${REL}/${name}"
@@ -37,7 +37,7 @@ ${DOTOS_NAME} ISO images larger than 2 GiB are published in parts
 into the same folder, then join them:
 
 Linux / macOS:
-    cat ${DOTOS_ID}-*-full-amd64.iso.part* > ${DOTOS_ID}-${DOTOS_VERSION}-full-amd64.iso
+    cat ${DOTOS_ID}-*-full-amd64.iso.part[0-9][0-9][0-9] > ${DOTOS_ID}-${DOTOS_VERSION}-full-amd64.iso
     sha256sum -c ${DOTOS_ID}-${DOTOS_VERSION}-full-amd64.iso.sha256     (macOS: shasum -a 256 -c)
   or simply:  ./join-iso.sh
 

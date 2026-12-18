@@ -136,7 +136,7 @@ GitHub Release assets must be smaller than 2 GiB, so larger ISOs are uploaded as
 ```bash
 bash join-iso.sh                       # joins every *.iso.part000 set and verifies it
 # manually:
-cat dotos-1.0-full-amd64.iso.part* > dotos-1.0-full-amd64.iso
+cat dotos-1.0-full-amd64.iso.part[0-9][0-9][0-9] > dotos-1.0-full-amd64.iso
 sha256sum -c dotos-1.0-full-amd64.iso.sha256
 ```
 
