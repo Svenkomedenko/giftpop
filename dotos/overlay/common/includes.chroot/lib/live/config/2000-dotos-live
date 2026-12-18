@@ -28,4 +28,14 @@ DESKTOP
 	chown -R "${_user}:${_user}" "${_desk}" "${_home}/.config"
 }
 
+# live-config writes Session=plasma.desktop for Plasma, meaning X11, but
+# in Plasma 6 that name is the Wayland session; use Plasma (X11) for the
+# live session (see 0800-dotos-full.hook.chroot for the reason).
+dotos_live_sddm () {
+	if [ -f /etc/sddm.conf ] && [ -f /usr/share/xsessions/plasmax11.desktop ]; then
+		sed -i 's/^Session=plasma\.desktop$/Session=plasmax11.desktop/' /etc/sddm.conf
+	fi
+}
+
 dotos_live_main
+dotos_live_sddm

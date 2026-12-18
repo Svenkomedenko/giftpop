@@ -8,3 +8,17 @@ if [ -x /usr/bin/sddm ]; then
 fi
 # Make the dotos global theme the system default for new users.
 kwriteconfig6 --file /etc/xdg/kdeglobals --group KDE --key LookAndFeelPackage org.dotos.desktop 2>/dev/null || true
+
+# Preselect "Plasma (X11)" on the login screen of the installed system.
+# dotos targets virtual machines; KWin's Wayland session failed to start
+# on QEMU's standard VGA (no render node) in testing, while X11 is the
+# more forgiving choice without 3D acceleration. "Plasma (Wayland)" stays
+# selectable in the session menu. SDDM stores the full path here.
+if [ -f /usr/share/xsessions/plasmax11.desktop ]; then
+	install -d -m 0750 /var/lib/sddm
+	chown sddm:sddm /var/lib/sddm 2>/dev/null || true
+	cat > /var/lib/sddm/state.conf <<'STATE'
+[Last]
+Session=/usr/share/xsessions/plasmax11.desktop
+STATE
+fi

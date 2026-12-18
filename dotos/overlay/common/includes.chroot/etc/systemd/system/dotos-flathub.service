@@ -6,7 +6,9 @@ ConditionPathExists=!/var/lib/flatpak/repo/flathub.trustedkeys.gpg
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# "-": without a network this is retried at the next boot instead of
+# showing a failed unit (the Condition above is checked every boot)
+ExecStart=-/usr/bin/flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 Nice=19
 
 [Install]
