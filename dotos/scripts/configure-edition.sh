@@ -129,6 +129,7 @@ JSON
   done
   for lnf in org.dotos.desktop org.dotos.desktop.dark; do
     L="${C}/usr/share/plasma/look-and-feel/${lnf}/contents"
+    install -d "${L}/splash/images" "${L}/previews"
     cp "${P}/plymouth/logo.png" "${L}/splash/images/logo.png"
     mode=light; [ "${lnf}" = org.dotos.desktop.dark ] && mode=dark
     cp "${P}/wallpapers/dotos-bloom-${mode}-preview.png" "${L}/previews/preview.png"
