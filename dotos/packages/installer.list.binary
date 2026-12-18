@@ -1,9 +1,0 @@
-# Packages copied into the ISO's local pool (/pool on the medium).
-# calamares-settings-debian installs the matching GRUB flavour from
-# there while installing offline (BIOS: grub-pc, UEFI: grub-efi-amd64).
-grub-pc
-grub-efi-amd64
-grub-efi-amd64-signed
-shim-signed
-cryptsetup-initramfs
-efibootmgr

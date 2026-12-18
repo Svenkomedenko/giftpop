@@ -1,0 +1,7 @@
+# Packages copied into the ISO's local pool (/pool on the medium), UEFI part.
+# Kept apart from installer-bios.list.binary because grub-efi-amd64
+# conflicts with grub-pc (live-build runs apt once per list).
+grub-efi-amd64
+grub-efi-amd64-signed
+shim-signed
+efibootmgr

@@ -49,23 +49,23 @@ MENU COLOR hotkey       1;37;44 #ffffffff #00000000 none
 MENU COLOR hotsel       1;7;37;40 #ffffffff #c01e66f5 none
 
 LABEL live
-	MENU LABEL ^@DOTOS_NAME@ (live, install from the desktop)
+	MENU LABEL ^@DOTOS_EDITION_NAME@ (live, install from the desktop)
 	MENU DEFAULT
 	KERNEL $kernel
 	APPEND initrd=$initrd $base $en
 
 LABEL safe
-	MENU LABEL @DOTOS_NAME@ (^safe graphics)
+	MENU LABEL @DOTOS_EDITION_NAME@ (^safe graphics)
 	KERNEL $kernel
 	APPEND initrd=$initrd $base $en nomodeset
 
 LABEL hr
-	MENU LABEL @DOTOS_NAME@ - ^hrvatski
+	MENU LABEL @DOTOS_EDITION_NAME@ - ^hrvatski
 	KERNEL $kernel
 	APPEND initrd=$initrd $base $hr
 
 LABEL toram
-	MENU LABEL @DOTOS_NAME@ (load into ^RAM)
+	MENU LABEL @DOTOS_EDITION_NAME@ (load into ^RAM)
 	KERNEL $kernel
 	APPEND initrd=$initrd $base $en toram
 
@@ -82,6 +82,16 @@ font=""
 for f in boot/grub/font.pf2 boot/grub/unicode.pf2 boot/grub/fonts/unicode.pf2; do
 	[ -f "$f" ] && { font="/$f"; break; }
 done
+# GRUB script has no && / ||: the graphics block is only written when a
+# font exists, and it is guarded by loadfont alone.
+gfx=""
+if [ -n "$font" ]; then
+	gfx="if loadfont $font; then
+	set gfxmode=auto
+	terminal_output gfxterm
+	background_image /boot/dotos/grub-background.png
+fi"
+fi
 cat > boot/grub/grub.cfg <<CFG
 # $title - GRUB menu (UEFI; BIOS uses isolinux)
 set default=0
@@ -89,29 +99,25 @@ set timeout=5
 insmod all_video
 insmod gfxterm
 insmod png
-if [ -n "$font" ] && loadfont $font; then
-	set gfxmode=auto
-	terminal_output gfxterm
-	background_image /boot/dotos/grub-background.png
-fi
+$gfx
 set color_normal=light-gray/black
 set color_highlight=white/blue
 set menu_color_normal=light-gray/black
 set menu_color_highlight=white/blue
 
-menuentry "@DOTOS_NAME@ (live, install from the desktop)" --class dotos {
+menuentry "@DOTOS_EDITION_NAME@ (live, install from the desktop)" --class dotos {
 	linux $kernel $base $en
 	initrd $initrd
 }
-menuentry "@DOTOS_NAME@ (safe graphics)" --class dotos {
+menuentry "@DOTOS_EDITION_NAME@ (safe graphics)" --class dotos {
 	linux $kernel $base $en nomodeset
 	initrd $initrd
 }
-menuentry "@DOTOS_NAME@ - hrvatski" --class dotos {
+menuentry "@DOTOS_EDITION_NAME@ - hrvatski" --class dotos {
 	linux $kernel $base $hr
 	initrd $initrd
 }
-menuentry "@DOTOS_NAME@ (load into RAM)" --class dotos {
+menuentry "@DOTOS_EDITION_NAME@ (load into RAM)" --class dotos {
 	linux $kernel $base $en toram
 	initrd $initrd
 }

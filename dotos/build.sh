@@ -26,7 +26,7 @@ ASSETS="${BUILD_DIR}/assets"
 mkdir -p "${BUILD_DIR}" "${OUT_DIR}"
 
 step "Checking the build host"
-require_cmd lb debootstrap xorriso mksquashfs rsvg-convert python3 sha256sum mkfs.fat mcopy
+require_cmd lb debootstrap apt-ftparchive xorriso mksquashfs rsvg-convert python3 sha256sum mkfs.fat mcopy
 lbver="$(lb --version 2>/dev/null | head -n1 | grep -oE '[0-9]{8}' | head -n1 || true)"
 if [ -z "${lbver}" ] || [ "${lbver}" -lt 20230502 ]; then
   die "Debian live-build >= 20230502 is required (found: $(lb --version 2>/dev/null | head -n1)).

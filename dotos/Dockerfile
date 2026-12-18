@@ -5,7 +5,7 @@ FROM debian:trixie
 ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      live-build debootstrap debian-archive-keyring \
+      live-build debootstrap debian-archive-keyring apt-utils wget \
       xorriso squashfs-tools mtools dosfstools cpio \
       grub-pc-bin grub-efi-amd64-bin grub-efi-amd64-signed shim-signed \
       syslinux syslinux-common isolinux \

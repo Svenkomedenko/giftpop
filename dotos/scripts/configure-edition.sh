@@ -64,7 +64,9 @@ ok "lb config"
 step "Package lists"
 cp "${DOTOS_ROOT}/packages/common.list.chroot" config/package-lists/dotos-common.list.chroot
 cp "${DOTOS_ROOT}/packages/${EDITION}.list.chroot" "config/package-lists/dotos-${EDITION}.list.chroot"
-cp "${DOTOS_ROOT}/packages/installer.list.binary" config/package-lists/dotos-installer.list.binary
+for list in "${DOTOS_ROOT}"/packages/installer-*.list.binary; do
+  cp "${list}" "config/package-lists/dotos-$(basename "${list}")"
+done
 
 step "Overlays (common + ${EDITION})"
 for layer in common "${EDITION}"; do

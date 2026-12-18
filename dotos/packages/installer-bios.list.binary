@@ -1,0 +1,6 @@
+# Packages copied into the ISO's local pool (/pool on the medium), BIOS part.
+# calamares-settings-debian installs the matching GRUB flavour from the
+# pool while installing offline. grub-pc and grub-efi-amd64 conflict, so
+# live-build must download them in separate lists (one apt run per list).
+grub-pc
+cryptsetup-initramfs

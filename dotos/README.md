@@ -72,7 +72,7 @@ again safely. Work directories are cleaned and the apt package cache is reused.
 ### Method 1: native build (Debian 13 or newer, or another Debian-based system)
 
 ```bash
-sudo apt install live-build debootstrap xorriso squashfs-tools librsvg2-bin \
+sudo apt install live-build debootstrap apt-utils wget xorriso squashfs-tools librsvg2-bin \
                  python3 mtools dosfstools git
 git clone https://github.com/YOUR-ACCOUNT/dotos.git && cd dotos
 sudo ./build.sh all        # or: full | lite
